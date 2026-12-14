@@ -95,8 +95,9 @@ if (-not (Test-Path $venvPy)) {
     Run $basePy @('-m', 'venv', (Join-Path $here '.venv')) | Out-Null
 }
 $env:PATH = (Join-Path $here '.venv\Scripts') + ';' + $env:PATH   # the venv's python, cmake and ninja first
-Run $venvPy @('-m', 'pip', 'install', '--upgrade', 'pip') | Out-Null
-Run $venvPy @('-m', 'pip', 'install', '-r', 'requirements.txt') | Out-Null
+Run $venvPy @('-m', 'pip', 'install', '--quiet', '--upgrade', 'pip') | Out-Null
+Run $venvPy @('-m', 'pip', 'install', '--quiet', '--disable-pip-version-check', '-r', 'requirements.txt') | Out-Null
+Run $venvPy @('-m', 'pip', 'list', '--disable-pip-version-check') | Out-Null
 Run $venvPy @('--version') | Out-Null
 Run 'cmake' @('--version') | Out-Null
 Run 'ninja' @('--version') | Out-Null
