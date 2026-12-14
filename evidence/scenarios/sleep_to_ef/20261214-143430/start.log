@@ -1,0 +1,10 @@
+401707036   1 vehsim              60f RECEIVE              1100
+401707036   2 vehsim              50f RECEIVE              1100
+401707036   3 vehsim              24f REPLY                1100
+401707037   1 vctl                50f RECEIVE              1101
+401707038   1 fallback_brake      55f RECEIVE              1102
+401707039   1 supervisor          45f RECEIVE              1103
+401707039   2 supervisor          10f RECEIVE              1103
+401707040   1 ecall               26f RECEIVE              1104
+401707041   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

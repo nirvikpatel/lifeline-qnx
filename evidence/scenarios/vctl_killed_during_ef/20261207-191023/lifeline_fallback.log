@@ -1,0 +1,3 @@
+fallback_brake INFO: fallback_brake armed at FIFO 55: takeover on vctl death or 3 missed heartbeats during the EF
+fallback_brake WARN: vctl died (kernel notification) during the EF: taking over 6.2 ms after its last heartbeat
+fallback_brake INFO: fallback stop complete: standstill, brake hold, hazards on

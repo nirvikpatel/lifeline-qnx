@@ -1,0 +1,42 @@
+﻿{
+    "inputs":  "-a",
+    "description":  "Attentive driver for 40 s in Assisted Mode at 90 km/h behind a lead car: no warnings.",
+    "checks":  [
+                   {
+                       "events":  [
+                                      "long_distraction",
+                                      "short_distractions",
+                                      "microsleep",
+                                      "sleep",
+                                      "unresponsive",
+                                      "ef_requested"
+                                  ],
+                       "name":  "no warnings or EF",
+                       "type":  "no_event"
+                   },
+                   {
+                       "states":  [
+                                      "MONITORING"
+                                  ],
+                       "name":  "still monitoring",
+                       "type":  "state_at_end"
+                   },
+                   {
+                       "name":  "vctl deadline misses",
+                       "type":  "vctl_misses",
+                       "max":  0
+                   }
+               ],
+    "requirements":  [
+                         "4.2",
+                         "7.1",
+                         "7.7"
+                     ],
+    "ai":  {
+               "script":  [
+                              "0 0 0.9 0.9 0.9 0.9"
+                          ]
+           },
+    "duration_s":  40,
+    "vehsim":  "-v 90 -g 80 -L 85"
+}

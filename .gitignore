@@ -1,0 +1,54 @@
+# Build output
+build/
+build-*/
+out/
+*.o
+*.a
+*.so
+*.so.*
+
+# Prebuilt QNX packages are downloaded by tools/fetch_deps.py (pinned in third_party/DEPS.lock)
+third_party/qnx-x86_64/
+third_party/cache/
+
+# Local target settings (VM IP address)
+tools/target.env
+
+# Models and recordings are downloaded or recorded locally (see models/MODELS.md)
+models/*.onnx
+models/*.tflite
+models/*.ncnn.param
+models/*.ncnn.bin
+models/*.obj
+
+# Unpacked third-party sources (tools/fetch_deps.py)
+third_party/src/
+recordings/
+*.clip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# QNX VM images and traces (keep the final evidence traces under evidence/)
+*.ifs
+*.vmdk
+*.vmx
+*.nvram
+*.qcow2
+*.kev
+!evidence/**/*.kev
+
+# Editors and OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets (never commit)
+api.txt
+*.env
+.env
+
+# Local IDE agent files
+.kiro/

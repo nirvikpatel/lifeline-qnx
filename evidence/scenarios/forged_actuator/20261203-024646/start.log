@@ -1,0 +1,10 @@
+94302238   1 vehsim              60f RECEIVE              1100
+94302238   2 vehsim              50f RECEIVE              1100
+94302238   3 vehsim              24f REPLY                1100
+94302239   1 vctl                45f RECEIVE              1101
+94302240   1 fallback_brake      55f RECEIVE              1102
+94302241   1 supervisor          45f RECEIVE              1103
+94302241   2 supervisor          10f RECEIVE              1103
+94302242   1 ecall               26f RECEIVE              1104
+94302243   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

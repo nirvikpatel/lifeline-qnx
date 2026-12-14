@@ -1,0 +1,4 @@
+# Source archives used by tools/fetch_deps.py. Hashes recorded 2026-12-02 from the downloaded files.
+# name version sha256 url
+ncnn 20261020 968d8d8e65ccadc803322f8238736176e0f9c929fcf484895f58a63e6b227127 https://github.com/Tencent/ncnn/archive/refs/tags/20261020.tar.gz
+eigen 3.4.0 8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72 https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz

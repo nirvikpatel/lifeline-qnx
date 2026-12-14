@@ -1,0 +1,13 @@
+397410332   1 vehsim              60f RECEIVE              1100
+397410332   2 vehsim              50f RECEIVE              1100
+397410332   3 vehsim              24f REPLY                1100
+397410333   1 vctl                50f RECEIVE              1101
+397410334   1 fallback_brake      55f RECEIVE              1102
+397410335   1 supervisor          45f RECEIVE              1103
+397410335   2 supervisor          10f RECEIVE              1103
+397410336   1 ecall               26f RECEIVE              1104
+397410337   1 camrx               22f RECEIVE              1105
+397410337   2 camrx               22f REPLY                1105
+397410338   1 bridge              10f SIGWAITINFO          1107
+397418531   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

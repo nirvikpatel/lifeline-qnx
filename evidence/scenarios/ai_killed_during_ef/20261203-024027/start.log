@@ -1,0 +1,10 @@
+83431454   1 vehsim              60f RECEIVE              1100
+83431454   2 vehsim              50f RECEIVE              1100
+83431454   3 vehsim              24f REPLY                1100
+83431455   1 vctl                45f RECEIVE              1101
+83431456   1 fallback_brake      55f RECEIVE              1102
+83431457   1 supervisor          45f RECEIVE              1103
+83431457   2 supervisor          10f RECEIVE              1103
+83431458   1 ecall               26f RECEIVE              1104
+83431459   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

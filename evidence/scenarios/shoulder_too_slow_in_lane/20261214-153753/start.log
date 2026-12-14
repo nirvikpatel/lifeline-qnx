@@ -1,0 +1,10 @@
+445915164   1 vehsim              60f RECEIVE              1100
+445915164   2 vehsim              50f RECEIVE              1100
+445915164   3 vehsim              24f REPLY                1100
+445915165   1 vctl                50f RECEIVE              1101
+445915166   1 fallback_brake      55f RECEIVE              1102
+445915167   1 supervisor          45f RECEIVE              1103
+445915167   2 supervisor          10f RECEIVE              1103
+445915168   1 ecall               26f RECEIVE              1104
+445915169   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

@@ -1,0 +1,10 @@
+104697884   1 vehsim              60f RECEIVE              1100
+104697884   2 vehsim              50f RECEIVE              1100
+104697884   3 vehsim              24f REPLY                1100
+104697885   1 vctl                45f RECEIVE              1101
+104697886   1 fallback_brake      55f RECEIVE              1102
+104697887   1 supervisor          45f RECEIVE              1103
+104697887   2 supervisor          10f RECEIVE              1103
+104697888   1 ecall               26f RECEIVE              1104
+104697889   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

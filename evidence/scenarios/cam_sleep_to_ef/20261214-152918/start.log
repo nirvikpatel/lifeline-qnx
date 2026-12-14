@@ -1,0 +1,13 @@
+429731868   1 vehsim              60f RECEIVE              1100
+429731868   2 vehsim              50f RECEIVE              1100
+429731868   3 vehsim              24f REPLY                1100
+429731869   1 vctl                45f RECEIVE              1101
+429731870   1 fallback_brake      55f RECEIVE              1102
+429731871   1 supervisor          45f RECEIVE              1103
+429731871   2 supervisor          10f RECEIVE              1103
+429731872   1 ecall               26f RECEIVE              1104
+429731873   1 camrx               22f RECEIVE              1105
+429731873   2 camrx               22f REPLY                1105
+429731874   1 bridge              10f SIGWAITINFO          1107
+429740067   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

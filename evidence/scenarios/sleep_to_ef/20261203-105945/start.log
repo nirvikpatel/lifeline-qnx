@@ -1,0 +1,10 @@
+115613724   1 vehsim              60f RECEIVE              1100
+115613724   2 vehsim              50f RECEIVE              1100
+115613724   3 vehsim              24f REPLY                1100
+115613725   1 vctl                50f RECEIVE              1101
+115613726   1 fallback_brake      55f RECEIVE              1102
+115613727   1 supervisor          45f RECEIVE              1103
+115613727   2 supervisor          10f RECEIVE              1103
+115613728   1 ecall               26f RECEIVE              1104
+115613729   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

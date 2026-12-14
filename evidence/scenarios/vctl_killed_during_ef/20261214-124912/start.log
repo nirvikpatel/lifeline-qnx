@@ -1,0 +1,10 @@
+393531420   1 vehsim              60f RECEIVE              1100
+393531420   2 vehsim              50f RECEIVE              1100
+393531420   3 vehsim              24f REPLY                1100
+393531421   1 vctl                45f RECEIVE              1101
+393531422   1 fallback_brake      55f RECEIVE              1102
+393531423   1 supervisor          45f RECEIVE              1103
+393531423   2 supervisor          10f RECEIVE              1103
+393531424   1 ecall               26f RECEIVE              1104
+393531425   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

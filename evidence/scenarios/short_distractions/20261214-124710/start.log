@@ -1,0 +1,10 @@
+390131740   1 vehsim              60f RECEIVE              1100
+390131740   2 vehsim              50f RECEIVE              1100
+390131740   3 vehsim              24f REPLY                1100
+390131741   1 vctl                45f RECEIVE              1101
+390131742   1 fallback_brake      55f RECEIVE              1102
+390131743   1 supervisor          45f RECEIVE              1103
+390131743   2 supervisor          10f RECEIVE              1103
+390131744   1 ecall               26f RECEIVE              1104
+390131745   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

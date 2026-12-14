@@ -1,0 +1,6 @@
+vctl INFO: vctl running at FIFO 50, period 20 ms, pid 451055645
+vctl INFO: phase 0 -> 1 at 88.4 km/h
+vctl INFO: phase 1 -> 2 at 88.5 km/h
+vctl INFO: vctl running at FIFO 50, period 20 ms, pid 451194909
+vctl INFO: phase 0 -> 2 at 70.2 km/h
+vctl INFO: phase 2 -> 3 at 0.3 km/h

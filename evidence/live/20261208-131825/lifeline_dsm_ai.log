@@ -1,0 +1,12 @@
+dsm_ai INFO: dsm_ai running (SPORADIC 18/6, 60 ms per 100 ms), models /data/lifeline/models
+dsm_ai INFO: subscribed to camrx frames
+dsm_ai INFO: frames 150 sent 150 lost 0, last processing 21.6 ms
+dsm_ai INFO: frames 300 sent 300 lost 0, last processing 20.3 ms
+dsm_ai INFO: frames 450 sent 450 lost 0, last processing 23.2 ms
+dsm_ai INFO: calibration done: yaw0 -3.8 pitch0 0.5 iris 0.026/-0.072 open aspect 0.392
+dsm_ai INFO: frames 600 sent 600 lost 0, last processing 23.8 ms
+dsm_ai INFO: frames 750 sent 750 lost 0, last processing 20.7 ms
+dsm_ai INFO: frames 900 sent 900 lost 0, last processing 27.3 ms
+dsm_ai INFO: frames 1050 sent 1050 lost 0, last processing 31.2 ms
+dsm_ai INFO: frames 1200 sent 1200 lost 0, last processing 31.9 ms
+dsm_ai INFO: subscribed to camrx frames

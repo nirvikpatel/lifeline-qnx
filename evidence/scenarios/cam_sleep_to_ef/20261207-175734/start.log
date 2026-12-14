@@ -1,0 +1,13 @@
+190390300   1 vehsim              60f RECEIVE              1100
+190390300   2 vehsim              50f RECEIVE              1100
+190390300   3 vehsim              24f REPLY                1100
+190390301   1 vctl                45f RECEIVE              1101
+190390302   1 fallback_brake      55f RECEIVE              1102
+190390303   1 supervisor          45f RECEIVE              1103
+190390303   2 supervisor          10f RECEIVE              1103
+190390304   1 ecall               26f RECEIVE              1104
+190390305   1 camrx               22f RECEIVE              1105
+190390305   2 camrx               22f REPLY                1105
+190390306   1 bridge              10f SIGWAITINFO          1107
+190398499   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

@@ -1,0 +1,10 @@
+224542748   1 vehsim              60f RECEIVE              1100
+224542748   2 vehsim              50f RECEIVE              1100
+224542748   3 vehsim              24f REPLY                1100
+224542749   1 vctl                45f RECEIVE              1101
+224542750   1 fallback_brake      55f RECEIVE              1102
+224542751   1 supervisor          45f RECEIVE              1103
+224542751   2 supervisor          10f RECEIVE              1103
+224542752   1 ecall               26f RECEIVE              1104
+224542753   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

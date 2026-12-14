@@ -1,0 +1,13 @@
+232087580   1 vehsim              60f RECEIVE              1100
+232087580   2 vehsim              50f RECEIVE              1100
+232087580   3 vehsim              24f REPLY                1100
+232087581   1 vctl                45f RECEIVE              1101
+232087582   1 fallback_brake      55f RECEIVE              1102
+232087583   1 supervisor          45f RECEIVE              1103
+232087583   2 supervisor          10f RECEIVE              1103
+232087584   1 ecall               26f RECEIVE              1104
+232087585   1 camrx               22f RECEIVE              1105
+232087585   2 camrx               22f REPLY                1105
+232087586   1 bridge              10f SIGWAITINFO          1107
+232095779   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

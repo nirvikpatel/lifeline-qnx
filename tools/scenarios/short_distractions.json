@@ -1,0 +1,39 @@
+﻿{
+    "inputs":  "-a",
+    "description":  "Four 2.5 s glances at the infotainment screen with 1 s on the road in between: 10 s off-road within 30 s.",
+    "checks":  [
+                   {
+                       "event":  "short_distractions",
+                       "name":  "short-distraction warning when 10 s is reached",
+                       "max_s":  13.3,
+                       "from":  "ai:5",
+                       "type":  "event_after",
+                       "min_s":  12.9
+                   },
+                   {
+                       "events":  [
+                                      "long_distraction"
+                                  ],
+                       "name":  "no long-distraction warning (each glance \u003c 3 s)",
+                       "type":  "no_event"
+                   }
+               ],
+    "requirements":  [
+                         "4.3"
+                     ],
+    "ai":  {
+               "script":  [
+                              "0 0 0.9 0.9 0.9 0.9",
+                              "5 4 0.9 0.9 0.9 0.9",
+                              "7.5 0 0.9 0.9 0.9 0.9",
+                              "8.5 4 0.9 0.9 0.9 0.9",
+                              "11 0 0.9 0.9 0.9 0.9",
+                              "12 4 0.9 0.9 0.9 0.9",
+                              "14.5 0 0.9 0.9 0.9 0.9",
+                              "15.5 4 0.9 0.9 0.9 0.9",
+                              "18 0 0.9 0.9 0.9 0.9"
+                          ]
+           },
+    "duration_s":  25,
+    "vehsim":  "-v 90 -g 80 -L 85"
+}

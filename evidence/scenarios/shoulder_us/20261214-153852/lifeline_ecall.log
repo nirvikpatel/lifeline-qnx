@@ -1,0 +1,4 @@
+ecall INFO: ecall ready, PSAP mock at 192.168.212.1:9000
+ecall INFO: subscribed to the supervisor's stopped notification
+ecall INFO: standstill under the EF: sending emergency record 409160
+ecall INFO: record 409160 acknowledged on attempt 1 (5 ms after standstill notification)

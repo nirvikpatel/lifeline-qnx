@@ -1,0 +1,35 @@
+﻿{
+    "inputs":  "-a",
+    "description":  "Eyes cannot be measured from 5 s (eye confidence 0.1); at 10 s the driver looks at the phone with the head.",
+    "checks":  [
+                   {
+                       "name":  "degraded head-only after 2 s",
+                       "min_ms":  1900,
+                       "avail":  1,
+                       "from":  "ai:5",
+                       "type":  "avail_after",
+                       "max_ms":  2150
+                   },
+                   {
+                       "event":  "long_distraction",
+                       "name":  "head-pose distraction detection continues",
+                       "max_s":  3.2,
+                       "from":  "ai:10",
+                       "type":  "event_after",
+                       "min_s":  3
+                   }
+               ],
+    "requirements":  [
+                         "5.2"
+                     ],
+    "ai":  {
+               "script":  [
+                              "0 0 0.9 0.9 0.9 0.9",
+                              "5 0 0.9 0.1 0.72 0.9",
+                              "10 5 0.9 0.1 0.72 0.9",
+                              "15 0 0.9 0.1 0.72 0.9"
+                          ]
+           },
+    "duration_s":  20,
+    "vehsim":  "-v 90 -g 80 -L 85"
+}

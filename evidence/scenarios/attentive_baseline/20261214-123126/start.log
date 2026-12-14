@@ -1,0 +1,10 @@
+364191772   1 vehsim              60f RECEIVE              1100
+364191772   2 vehsim              50f RECEIVE              1100
+364191772   3 vehsim              24f REPLY                1100
+364191773   1 vctl                45f RECEIVE              1101
+364191774   1 fallback_brake      55f RECEIVE              1102
+364191775   1 supervisor          45f RECEIVE              1103
+364191775   2 supervisor          10f RECEIVE              1103
+364191776   1 ecall               26f RECEIVE              1104
+364191777   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

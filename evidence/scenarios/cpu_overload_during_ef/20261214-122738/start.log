@@ -1,0 +1,10 @@
+358490142   1 vehsim              60f RECEIVE              1100
+358490142   2 vehsim              50f RECEIVE              1100
+358490142   3 vehsim              24f REPLY                1100
+358490143   1 vctl                50f RECEIVE              1101
+358490144   1 fallback_brake      55f RECEIVE              1102
+358490145   1 supervisor          45f RECEIVE              1103
+358490145   2 supervisor          10f RECEIVE              1103
+358490146   1 ecall               26f RECEIVE              1104
+358490147   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

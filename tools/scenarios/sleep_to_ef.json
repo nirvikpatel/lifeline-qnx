@@ -1,0 +1,89 @@
+{
+    "inputs": "-a",
+    "description": "Driver falls asleep (eyes closed from 5 s): microsleep, sleep, unresponsive, distinct warning phase, Emergency Function, standstill, emergency record. The Emergency Function moves onto the hard shoulder before stopping (ef_shoulder = 1, ef_region = eu).",
+    "checks": [
+        {
+            "event": "microsleep",
+            "name": "microsleep at 1.0 s",
+            "max_s": 1.1,
+            "from": "ai:5",
+            "type": "event_after",
+            "min_s": 1
+        },
+        {
+            "event": "sleep",
+            "name": "sleep at 3.0 s",
+            "max_s": 3.1,
+            "from": "ai:5",
+            "type": "event_after",
+            "min_s": 3
+        },
+        {
+            "event": "unresponsive",
+            "name": "unresponsive at 6.0 s of eye closure",
+            "max_s": 6.1,
+            "from": "ai:5",
+            "type": "event_after",
+            "min_s": 6
+        },
+        {
+            "event": "ef_requested",
+            "name": "EF requested <= 5.0 s after the distinct warning phase started",
+            "max_s": 5,
+            "from": "event:unresponsive",
+            "type": "event_after",
+            "min_s": 2.9
+        },
+        {
+            "from": "event:ef_requested",
+            "event": "ef_engaged",
+            "name": "EF engaged within one 20 ms period (+ one tick)",
+            "max_s": 0.06,
+            "type": "event_after"
+        },
+        {
+            "name": "deceleration <= 3.0 m/s^2",
+            "max_mps2": 3,
+            "type": "max_decel"
+        },
+        {
+            "max_ms": 1000,
+            "name": "emergency record acknowledged within 1 s of standstill",
+            "type": "ecall_ack"
+        },
+        {
+            "name": "car stopped, hazards on, brake hold",
+            "type": "standstill"
+        },
+        {
+            "type": "ef_lateral",
+            "name": "stopped on the hard shoulder (EU profile, right)",
+            "region": "eu",
+            "tol_m": 0.3,
+            "max_beyond_m": 0.3
+        },
+        {
+            "name": "vctl deadline misses",
+            "type": "vctl_misses",
+            "max": 0
+        }
+    ],
+    "requirements": [
+        "4.6",
+        "4.7",
+        "4.8",
+        "7.2",
+        "7.3",
+        "7.4",
+        "7.5",
+        "10.1"
+    ],
+    "ai": {
+        "script": [
+            "0 0 0.9 0.9 0.9 0.9",
+            "5 0 0.05 0.9 0.72 0.9"
+        ]
+    },
+    "duration_s": 40,
+    "vehsim": "-v 90 -g 80 -L 85"
+}

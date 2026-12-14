@@ -1,0 +1,13 @@
+229822492   1 vehsim              60f RECEIVE              1100
+229822492   2 vehsim              50f RECEIVE              1100
+229822492   3 vehsim              24f REPLY                1100
+229822493   1 vctl                45f RECEIVE              1101
+229822494   1 fallback_brake      55f RECEIVE              1102
+229822495   1 supervisor          45f RECEIVE              1103
+229822495   2 supervisor          10f RECEIVE              1103
+229822496   1 ecall               26f RECEIVE              1104
+229822497   1 camrx               22f RECEIVE              1105
+229822497   2 camrx               22f REPLY                1105
+229822498   1 bridge              10f SIGWAITINFO          1107
+229830691   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

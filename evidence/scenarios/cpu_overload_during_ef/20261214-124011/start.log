@@ -1,0 +1,10 @@
+377561116   1 vehsim              60f RECEIVE              1100
+377561116   2 vehsim              50f RECEIVE              1100
+377561116   3 vehsim              24f REPLY                1100
+377561117   1 vctl                50f RECEIVE              1101
+377561118   1 fallback_brake      55f RECEIVE              1102
+377561119   1 supervisor          45f RECEIVE              1103
+377561119   2 supervisor          10f RECEIVE              1103
+377561120   1 ecall               26f RECEIVE              1104
+377561121   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

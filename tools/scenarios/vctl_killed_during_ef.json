@@ -1,0 +1,50 @@
+{
+    "duration_s": 40,
+    "requirements": [
+        "8.1",
+        "8.4",
+        "9.6"
+    ],
+    "description": "vctl is killed 3 s into the emergency stop; fallback_brake must take over and stop the car; SLM restarts vctl. The Emergency Function moves onto the hard shoulder before stopping (ef_shoulder = 1, ef_region = eu).",
+    "faults": [
+        {
+            "label": "kill_vctl",
+            "cmd": "slay -f vctl",
+            "t": 17
+        }
+    ],
+    "ai": {
+        "script": [
+            "0 0 0.9 0.9 0.9 0.9",
+            "5 0 0.05 0.9 0.72 0.9"
+        ]
+    },
+    "vehsim": "-v 90 -g 80 -L 85",
+    "inputs": "-a",
+    "checks": [
+        {
+            "from": "fault:kill_vctl",
+            "max_ms": 80,
+            "name": "fallback_brake commands the car within 60 ms + 20 ms",
+            "source": 2,
+            "type": "source_change"
+        },
+        {
+            "fault": "kill_vctl",
+            "name": "SLM restarted vctl",
+            "type": "restarted",
+            "process": "vctl"
+        },
+        {
+            "name": "car stopped, hazards on, brake hold",
+            "type": "standstill"
+        },
+        {
+            "type": "ef_lateral",
+            "name": "stopped on the hard shoulder (EU profile, right)",
+            "region": "eu",
+            "tol_m": 0.3,
+            "max_beyond_m": 0.3
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+﻿{
+    "duration_s":  15,
+    "requirements":  [
+                         "9.4"
+                     ],
+    "description":  "A process under the bridge\u0027s user ID tries to command the car 50 times (claims to be vctl).",
+    "faults":  [
+                   {
+                       "label":  "forge",
+                       "cmd":  "on -u 1107 bin/forge_actuator -n 50",
+                       "t":  5
+                   }
+               ],
+    "ai":  {
+               "script":  [
+                              "0 0 0.9 0.9 0.9 0.9"
+                          ]
+           },
+    "vehsim":  "-v 90 -g 80 -L 85",
+    "inputs":  "-a",
+    "checks":  [
+                   {
+                       "name":  "all 50 forged commands rejected",
+                       "type":  "fault_output",
+                       "text":  "0 accepted, 50 rejected"
+                   },
+                   {
+                       "name":  "vctl deadline misses",
+                       "type":  "vctl_misses",
+                       "max":  0
+                   },
+                   {
+                       "states":  [
+                                      "MONITORING"
+                                  ],
+                       "name":  "still monitoring",
+                       "type":  "state_at_end"
+                   }
+               ]
+}

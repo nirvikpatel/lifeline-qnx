@@ -1,0 +1,11 @@
+t_ms,event,detail,value
+997073023,vctl_back,,0
+997074143,calibrated,,0
+997075143,availability,,0
+997080143,microsleep,,1000
+997082143,sleep,,3000
+997085143,unresponsive,,6000
+997086643,driver_response,,0
+997087603,microsleep,,1000
+997089603,sleep,,3000
+997092323,availability,,0

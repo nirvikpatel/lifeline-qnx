@@ -1,0 +1,10 @@
+442404891   1 vehsim              60f RECEIVE              1100
+442404891   2 vehsim              50f RECEIVE              1100
+442404891   3 vehsim              24f REPLY                1100
+442404893   1 vctl                45f RECEIVE              1101
+442404894   1 fallback_brake      55f RECEIVE              1102
+442404895   1 supervisor          45f RECEIVE              1103
+442404895   2 supervisor          10f RECEIVE              1103
+442404896   1 ecall               26f RECEIVE              1104
+442404897   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

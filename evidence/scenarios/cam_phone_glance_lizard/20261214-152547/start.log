@@ -1,0 +1,13 @@
+425201691   1 vehsim              60f RECEIVE              1100
+425201691   2 vehsim              50f RECEIVE              1100
+425201691   3 vehsim              24f REPLY                1100
+425201693   1 vctl                50f RECEIVE              1101
+425201694   1 fallback_brake      55f RECEIVE              1102
+425201695   1 supervisor          45f RECEIVE              1103
+425201695   2 supervisor          10f RECEIVE              1103
+425201696   1 ecall               26f RECEIVE              1104
+425201697   1 camrx               22f RECEIVE              1105
+425201697   2 camrx               22f REPLY                1105
+425201698   1 bridge              10f SIGWAITINFO          1107
+425209891   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

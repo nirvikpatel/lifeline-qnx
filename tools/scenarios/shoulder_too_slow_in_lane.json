@@ -1,0 +1,14 @@
+{
+    "description": "Driver falls asleep at 45 km/h, below ef_shoulder_min_kmh (50): too slow to finish a lane change, so the Emergency Function stops in lane.",
+    "requirements": ["7.2", "7.3", "7.5"],
+    "vehsim": "-v 45 -g 60 -L 45",
+    "inputs": "-a",
+    "duration_s": 30,
+    "ai": {"script": ["0 0 0.9 0.9 0.9 0.9", "5 0 0.05 0.9 0.72 0.9"]},
+    "checks": [
+        {"type": "event_after", "name": "EF requested <= 5.0 s after the distinct warning phase started", "event": "ef_requested", "from": "event:unresponsive", "min_s": 2.9, "max_s": 5},
+        {"type": "ef_lateral", "name": "stopped in lane (below 50 km/h)", "region": "eu", "expect": "in_lane", "tol_m": 0.3, "max_beyond_m": 0.5},
+        {"type": "standstill", "name": "car stopped, hazards on, brake hold"},
+        {"type": "vctl_misses", "name": "vctl deadline misses", "max": 0}
+    ]
+}

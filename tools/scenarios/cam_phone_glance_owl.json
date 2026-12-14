@@ -1,0 +1,14 @@
+{
+    "description": "Real camera AI (recorded clips attentive + owl_phone): head turned down to a phone for about 5 s, then back to the road.",
+    "requirements": ["3.1", "4.2"],
+    "vehsim": "-v 90 -g 80 -L 85",
+    "inputs": "-a",
+    "duration_s": 54,
+    "ai": {"clips": ["attentive", "owl_phone"]},
+    "checks": [
+        {"type": "event_after", "name": "distraction warning 3-4 s (NCAP) after the gaze left the road for good (clip 35.53 s; low-confidence frames with the head far down are not counted)",
+         "event": "long_distraction", "from": "clip:35.53", "min_s": 2.9, "max_s": 4.0},
+        {"type": "no_event", "name": "no escalation", "events": ["microsleep", "unresponsive", "ef_requested"]},
+        {"type": "state_at_end", "name": "back to monitoring", "states": ["MONITORING"]}
+    ]
+}

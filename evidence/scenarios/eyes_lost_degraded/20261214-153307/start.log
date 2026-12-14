@@ -1,0 +1,10 @@
+435519518   1 vehsim              60f RECEIVE              1100
+435519518   2 vehsim              50f RECEIVE              1100
+435519518   3 vehsim              24f REPLY                1100
+435519519   1 vctl                45f RECEIVE              1101
+435519520   1 fallback_brake      55f RECEIVE              1102
+435519521   1 supervisor          45f RECEIVE              1103
+435519521   2 supervisor          10f RECEIVE              1103
+435519522   1 ecall               26f RECEIVE              1104
+435519523   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

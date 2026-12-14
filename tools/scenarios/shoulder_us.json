@@ -1,0 +1,17 @@
+{
+    "description": "US road profile (ef_region = us: FHWA Interstate, 12 ft lanes, 10 ft right shoulder) at 105 km/h (65 mph): driver falls asleep, the Emergency Function moves onto the right shoulder and stops there.",
+    "requirements": ["7.2", "7.3", "7.4", "7.5"],
+    "conf": {"ef_region": "us"},
+    "vehsim": "-v 105 -g 90 -L 105",
+    "inputs": "-a",
+    "duration_s": 42,
+    "ai": {"script": ["0 0 0.9 0.9 0.9 0.9", "5 0 0.05 0.9 0.72 0.9"]},
+    "checks": [
+        {"type": "event_after", "name": "EF requested <= 5.0 s after the distinct warning phase started", "event": "ef_requested", "from": "event:unresponsive", "min_s": 2.9, "max_s": 5},
+        {"type": "ef_lateral", "name": "stopped on the hard shoulder (US profile, right)", "region": "us", "tol_m": 0.3, "max_beyond_m": 0.3},
+        {"type": "max_decel", "name": "deceleration <= 3.0 m/s^2", "max_mps2": 3},
+        {"type": "standstill", "name": "car stopped, hazards on, brake hold"},
+        {"type": "ecall_ack", "name": "emergency record acknowledged within 1 s of standstill", "max_ms": 1000},
+        {"type": "vctl_misses", "name": "vctl deadline misses", "max": 0}
+    ]
+}

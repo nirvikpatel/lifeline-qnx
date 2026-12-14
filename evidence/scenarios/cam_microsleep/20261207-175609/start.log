@@ -1,0 +1,13 @@
+188125212   1 vehsim              60f RECEIVE              1100
+188125212   2 vehsim              50f RECEIVE              1100
+188125212   3 vehsim              24f REPLY                1100
+188125213   1 vctl                50f RECEIVE              1101
+188125214   1 fallback_brake      55f RECEIVE              1102
+188125215   1 supervisor          45f RECEIVE              1103
+188125215   2 supervisor          10f RECEIVE              1103
+188125216   1 ecall               26f RECEIVE              1104
+188125217   1 camrx               22f RECEIVE              1105
+188125217   2 camrx               22f REPLY                1105
+188125218   1 bridge              10f SIGWAITINFO          1107
+188133411   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

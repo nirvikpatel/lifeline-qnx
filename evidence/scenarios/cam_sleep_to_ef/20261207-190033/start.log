@@ -1,0 +1,13 @@
+236617756   1 vehsim              60f RECEIVE              1100
+236617756   2 vehsim              50f RECEIVE              1100
+236617756   3 vehsim              24f REPLY                1100
+236617757   1 vctl                45f RECEIVE              1101
+236617758   1 fallback_brake      55f RECEIVE              1102
+236617759   1 supervisor          45f RECEIVE              1103
+236617759   2 supervisor          10f RECEIVE              1103
+236617760   1 ecall               26f RECEIVE              1104
+236617761   1 camrx               22f RECEIVE              1105
+236617761   2 camrx               22f REPLY                1105
+236617762   1 bridge              10f SIGWAITINFO          1107
+236625955   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

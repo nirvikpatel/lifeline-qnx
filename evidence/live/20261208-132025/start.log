@@ -1,0 +1,13 @@
+270303260   1 vehsim              60f RECEIVE              1100
+270303260   2 vehsim              50f RECEIVE              1100
+270303260   3 vehsim              24f REPLY                1100
+270303261   1 vctl                50f RECEIVE              1101
+270303262   1 fallback_brake      55f RECEIVE              1102
+270303263   1 supervisor          45f RECEIVE              1103
+270303263   2 supervisor          10f RECEIVE              1103
+270303265   1 ecall               26f RECEIVE              1104
+270303267   1 camrx               22f RECEIVE              1105
+270303267   2 camrx               22f REPLY                1105
+270303268   1 bridge              10f SIGWAITINFO          1107
+270319653   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

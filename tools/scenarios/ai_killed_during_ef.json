@@ -1,0 +1,49 @@
+{
+    "inputs": "-a",
+    "description": "The AI dies 2 s into the emergency stop (scripted AI stops sending). The Emergency Function moves onto the hard shoulder before stopping (ef_shoulder = 1, ef_region = eu).",
+    "checks": [
+        {
+            "from": "ai:16",
+            "max_ms": 290,
+            "name": "monitoring unavailable within 270 ms",
+            "type": "avail_after",
+            "avail": 2
+        },
+        {
+            "from": "ai:5",
+            "event": "ef_engaged",
+            "name": "EF engaged before the AI died",
+            "max_s": 11,
+            "type": "event_after"
+        },
+        {
+            "name": "car stopped, hazards on, brake hold",
+            "type": "standstill"
+        },
+        {
+            "type": "ef_lateral",
+            "name": "stopped on the hard shoulder (EU profile, right)",
+            "region": "eu",
+            "tol_m": 0.3,
+            "max_beyond_m": 0.3
+        },
+        {
+            "name": "vctl deadline misses",
+            "type": "vctl_misses",
+            "max": 0
+        }
+    ],
+    "requirements": [
+        "5.4",
+        "9.3"
+    ],
+    "ai": {
+        "script": [
+            "0 0 0.9 0.9 0.9 0.9",
+            "5 0 0.05 0.9 0.72 0.9",
+            "16 stop"
+        ]
+    },
+    "duration_s": 40,
+    "vehsim": "-v 90 -g 80 -L 85"
+}

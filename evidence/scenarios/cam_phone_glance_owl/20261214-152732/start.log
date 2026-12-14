@@ -1,0 +1,13 @@
+427466780   1 vehsim              60f RECEIVE              1100
+427466780   2 vehsim              50f RECEIVE              1100
+427466780   3 vehsim              24f REPLY                1100
+427466781   1 vctl                45f RECEIVE              1101
+427466782   1 fallback_brake      55f RECEIVE              1102
+427466783   1 supervisor          45f RECEIVE              1103
+427466783   2 supervisor          10f RECEIVE              1103
+427466784   1 ecall               26f RECEIVE              1104
+427466785   1 camrx               22f RECEIVE              1105
+427466785   2 camrx               22f REPLY                1105
+427466786   1 bridge              10f SIGWAITINFO          1107
+427474979   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

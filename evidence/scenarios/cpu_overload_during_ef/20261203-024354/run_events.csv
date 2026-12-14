@@ -1,0 +1,13 @@
+t_ms,event,detail,value
+33656234,vctl_back,,0
+33657334,calibrated,,0
+33658334,availability,,0
+33663334,microsleep,,1000
+33665334,sleep,,3000
+33668334,unresponsive,,6000
+33669575,availability,,0
+33671354,ef_requested,,3019
+33671394,ef_engaged,,40
+33681575,standstill,,10220
+33684334,availability,,0
+33697514,availability,,0

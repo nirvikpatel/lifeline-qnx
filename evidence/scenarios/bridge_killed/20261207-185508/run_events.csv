@@ -1,0 +1,11 @@
+t_ms,event,detail,value
+437524601,vctl_back,,0
+437525721,calibrated,,0
+437526721,availability,,0
+437531721,microsleep,,1000
+437533721,sleep,,3000
+437536721,unresponsive,,6000
+437539721,ef_requested,,3000
+437539761,ef_engaged,,40
+437549921,standstill,,10200
+437565901,availability,,0

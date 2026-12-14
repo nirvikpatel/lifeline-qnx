@@ -1,0 +1,13 @@
+422936604   1 vehsim              60f RECEIVE              1100
+422936604   2 vehsim              50f RECEIVE              1100
+422936604   3 vehsim              24f REPLY                1100
+422936605   1 vctl                45f RECEIVE              1101
+422936606   1 fallback_brake      55f RECEIVE              1102
+422936607   1 supervisor          45f RECEIVE              1103
+422936607   2 supervisor          10f RECEIVE              1103
+422936608   1 ecall               26f RECEIVE              1104
+422936609   1 camrx               22f RECEIVE              1105
+422936609   2 camrx               22f REPLY                1105
+422936610   1 bridge              10f SIGWAITINFO          1107
+422944803   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

@@ -1,0 +1,81 @@
+{
+    "description": "Real camera AI (recorded clips attentive + head_drop): the driver closes the eyes and the head drops; microsleep, sleep, unresponsive, distinct warning phase, Emergency Function, standstill, emergency record. The Emergency Function moves onto the hard shoulder before stopping (ef_shoulder = 1, ef_region = eu).",
+    "requirements": [
+        "3.1",
+        "4.6",
+        "4.7",
+        "4.8",
+        "7.2",
+        "7.5",
+        "10.1"
+    ],
+    "vehsim": "-v 90 -g 80 -L 85",
+    "inputs": "-a",
+    "duration_s": 68,
+    "ai": {
+        "clips": [
+            "attentive",
+            "head_drop"
+        ]
+    },
+    "checks": [
+        {
+            "type": "event_after",
+            "name": "microsleep 1.0 s after the first closed frame (clip 35.53 s)",
+            "event": "microsleep",
+            "from": "clip:35.53",
+            "min_s": 0.9,
+            "max_s": 1.3
+        },
+        {
+            "type": "event_after",
+            "name": "sleep 3.0 s after the first closed frame",
+            "event": "sleep",
+            "from": "clip:35.53",
+            "min_s": 2.9,
+            "max_s": 3.3
+        },
+        {
+            "type": "event_after",
+            "name": "unresponsive 6.0 s after the first closed frame",
+            "event": "unresponsive",
+            "from": "clip:35.53",
+            "min_s": 5.9,
+            "max_s": 6.3
+        },
+        {
+            "type": "event_after",
+            "name": "EF requested <= 5.0 s after the distinct warning phase started",
+            "event": "ef_requested",
+            "from": "event:unresponsive",
+            "min_s": 2.9,
+            "max_s": 5
+        },
+        {
+            "type": "max_decel",
+            "name": "deceleration <= 3.0 m/s^2",
+            "max_mps2": 3
+        },
+        {
+            "type": "ef_lateral",
+            "name": "stopped on the hard shoulder (EU profile, right)",
+            "region": "eu",
+            "tol_m": 0.3,
+            "max_beyond_m": 0.3
+        },
+        {
+            "type": "standstill",
+            "name": "car stopped, hazards on, brake hold"
+        },
+        {
+            "type": "ecall_ack",
+            "name": "emergency record acknowledged within 1 s of standstill",
+            "max_ms": 1000
+        },
+        {
+            "type": "vctl_misses",
+            "name": "vctl deadline misses",
+            "max": 0
+        }
+    ]
+}

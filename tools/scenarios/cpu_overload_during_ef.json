@@ -1,0 +1,49 @@
+{
+    "duration_s": 40,
+    "requirements": [
+        "9.2"
+    ],
+    "description": "Two busy threads at FIFO 40 (one per vCPU, below the supervisor) for 15 s during the emergency stop; a 4 s tracelogger capture of the kernel scheduler during the overload. The Emergency Function moves onto the hard shoulder before stopping (ef_shoulder = 1, ef_region = eu).",
+    "faults": [
+        {
+            "label": "hog",
+            "cmd": "bin/hog -p 40 -t 2 -d 15",
+            "t": 12
+        }
+    ],
+    "ai": {
+        "script": [
+            "0 0 0.9 0.9 0.9 0.9",
+            "5 0 0.05 0.9 0.72 0.9"
+        ]
+    },
+    "vehsim": "-v 90 -g 80 -L 85",
+    "inputs": "-a",
+    "checks": [
+        {
+            "name": "car stopped, hazards on, brake hold",
+            "type": "standstill"
+        },
+        {
+            "type": "ef_lateral",
+            "name": "stopped on the hard shoulder (EU profile, right)",
+            "region": "eu",
+            "tol_m": 0.3,
+            "max_beyond_m": 0.3
+        },
+        {
+            "name": "vctl deadline misses",
+            "type": "vctl_misses",
+            "max": 0
+        },
+        {
+            "name": "recording continuous through the overload (lfrec at FIFO 41)",
+            "type": "max_sample_gap",
+            "max_ms": 100
+        }
+    ],
+    "trace": {
+        "t": 13,
+        "seconds": 4
+    }
+}

@@ -1,0 +1,9 @@
+# Keep LF endings: shell scripts and config run on QNX
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.onnx binary
+*.kev binary
+*.apk binary

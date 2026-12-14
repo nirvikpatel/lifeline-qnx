@@ -1,0 +1,10 @@
+242515998   1 vehsim              60f RECEIVE              1100
+242515998   2 vehsim              50f RECEIVE              1100
+242515998   3 vehsim              24f REPLY                1100
+242515999   1 vctl                45f RECEIVE              1101
+242516000   1 fallback_brake      55f RECEIVE              1102
+242516001   1 supervisor          45f RECEIVE              1103
+242516001   2 supervisor          10f RECEIVE              1103
+242516002   1 ecall               26f RECEIVE              1104
+242516003   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

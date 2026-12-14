@@ -1,0 +1,13 @@
+373133339   1 vehsim              60f RECEIVE              1100
+373133339   2 vehsim              50f RECEIVE              1100
+373133339   3 vehsim              24f REPLY                1100
+373133341   1 vctl                50f RECEIVE              1101
+373133342   1 fallback_brake      55f RECEIVE              1102
+373133343   1 supervisor          45f RECEIVE              1103
+373133343   2 supervisor          10f RECEIVE              1103
+373133344   1 ecall               26f RECEIVE              1104
+373133345   1 camrx               22f RECEIVE              1105
+373133345   2 camrx               22f REPLY                1105
+373133346   1 bridge              10f SIGWAITINFO          1107
+373141539   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

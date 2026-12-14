@@ -1,0 +1,41 @@
+﻿{
+    "inputs":  "-a",
+    "description":  "Eyes closed for 1.5 s once.",
+    "checks":  [
+                   {
+                       "event":  "microsleep",
+                       "name":  "microsleep recorded after 1.0 s",
+                       "max_s":  1.1,
+                       "from":  "ai:5",
+                       "type":  "event_after",
+                       "min_s":  1
+                   },
+                   {
+                       "events":  [
+                                      "sleep",
+                                      "unresponsive"
+                                  ],
+                       "name":  "no sleep classification",
+                       "type":  "no_event"
+                   },
+                   {
+                       "states":  [
+                                      "MONITORING"
+                                  ],
+                       "name":  "back to monitoring",
+                       "type":  "state_at_end"
+                   }
+               ],
+    "requirements":  [
+                         "4.6"
+                     ],
+    "ai":  {
+               "script":  [
+                              "0 0 0.9 0.9 0.9 0.9",
+                              "5 0 0.05 0.9 0.72 0.9",
+                              "6.5 0 0.9 0.9 0.9 0.9"
+                          ]
+           },
+    "duration_s":  15,
+    "vehsim":  "-v 90 -g 80 -L 85"
+}

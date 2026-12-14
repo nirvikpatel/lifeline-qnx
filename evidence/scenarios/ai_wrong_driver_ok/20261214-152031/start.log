@@ -1,0 +1,10 @@
+417546268   1 vehsim              60f RECEIVE              1100
+417546268   2 vehsim              50f RECEIVE              1100
+417546268   3 vehsim              24f REPLY                1100
+417546269   1 vctl                45f RECEIVE              1101
+417546270   1 fallback_brake      55f RECEIVE              1102
+417546271   1 supervisor          45f RECEIVE              1103
+417546271   2 supervisor          10f RECEIVE              1103
+417546272   1 ecall               26f RECEIVE              1104
+417546273   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

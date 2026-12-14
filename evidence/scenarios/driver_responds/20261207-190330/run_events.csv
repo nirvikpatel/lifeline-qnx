@@ -1,0 +1,9 @@
+t_ms,event,detail,value
+438027057,vctl_back,,0
+438028157,calibrated,,0
+438029157,availability,,0
+438034157,microsleep,,1000
+438036157,sleep,,3000
+438039157,unresponsive,,6000
+438040657,driver_response,,0
+438053337,availability,,0

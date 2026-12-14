@@ -1,0 +1,10 @@
+391831580   1 vehsim              60f RECEIVE              1100
+391831580   2 vehsim              50f RECEIVE              1100
+391831580   3 vehsim              24f REPLY                1100
+391831581   1 vctl                45f RECEIVE              1101
+391831582   1 fallback_brake      55f RECEIVE              1102
+391831583   1 supervisor          45f RECEIVE              1103
+391831583   2 supervisor          10f RECEIVE              1103
+391831584   1 ecall               26f RECEIVE              1104
+391831585   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

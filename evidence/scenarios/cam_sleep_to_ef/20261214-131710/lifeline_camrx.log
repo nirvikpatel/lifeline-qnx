@@ -1,0 +1,12 @@
+camrx INFO: camrx running at FIFO 22, network mode
+camrx INFO: listening on TCP 5600
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists
+camrx ERROR: name_attach lifeline/camrx: File exists

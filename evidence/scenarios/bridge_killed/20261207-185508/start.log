@@ -1,0 +1,10 @@
+227942428   1 vehsim              60f RUNNING              1100
+227942428   2 vehsim              50f RECEIVE              1100
+227942428   3 vehsim              24f REPLY                1100
+227942429   1 vctl                50f RECEIVE              1101
+227942430   1 fallback_brake      55f RECEIVE              1102
+227942431   1 supervisor          45f RECEIVE              1103
+227942431   2 supervisor          10f RECEIVE              1103
+227942432   1 ecall               26f RECEIVE              1104
+227942433   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

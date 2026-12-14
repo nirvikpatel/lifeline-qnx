@@ -1,0 +1,41 @@
+﻿{
+    "inputs":  "-a",
+    "description":  "Driver looks down at a phone for 5 s (gaze zone lap/phone), then back to the road.",
+    "checks":  [
+                   {
+                       "event":  "long_distraction",
+                       "name":  "distraction warning 3.0-4.0 s after the gaze left the road",
+                       "max_s":  4,
+                       "from":  "ai:5",
+                       "type":  "event_after",
+                       "min_s":  3
+                   },
+                   {
+                       "events":  [
+                                      "unresponsive",
+                                      "ef_requested"
+                                  ],
+                       "name":  "no escalation",
+                       "type":  "no_event"
+                   },
+                   {
+                       "states":  [
+                                      "MONITORING"
+                                  ],
+                       "name":  "back to monitoring",
+                       "type":  "state_at_end"
+                   }
+               ],
+    "requirements":  [
+                         "4.2"
+                     ],
+    "ai":  {
+               "script":  [
+                              "0 0 0.9 0.9 0.9 0.9",
+                              "5 5 0.9 0.9 0.9 0.9",
+                              "10 0 0.9 0.9 0.9 0.9"
+                          ]
+           },
+    "duration_s":  20,
+    "vehsim":  "-v 90 -g 80 -L 85"
+}

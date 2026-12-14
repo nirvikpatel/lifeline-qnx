@@ -1,0 +1,10 @@
+381186078   1 vehsim              60f RECEIVE              1100
+381186078   2 vehsim              50f RECEIVE              1100
+381186078   3 vehsim              24f REPLY                1100
+381186079   1 vctl                45f RECEIVE              1101
+381186080   1 fallback_brake      55f RECEIVE              1102
+381186081   1 supervisor          45f RECEIVE              1103
+381186081   2 supervisor          10f RECEIVE              1103
+381186082   1 ecall               26f RECEIVE              1104
+381186083   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

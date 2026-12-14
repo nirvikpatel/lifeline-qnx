@@ -1,0 +1,53 @@
+{
+    "duration_s": 40,
+    "requirements": [
+        "6.4",
+        "9.6",
+        "10.4"
+    ],
+    "description": "The dashboard server is killed during the warning phase; the stop and the emergency record must not depend on it. The Emergency Function moves onto the hard shoulder before stopping (ef_shoulder = 1, ef_region = eu).",
+    "faults": [
+        {
+            "label": "kill_bridge",
+            "cmd": "slay -f bridge",
+            "t": 10
+        }
+    ],
+    "ai": {
+        "script": [
+            "0 0 0.9 0.9 0.9 0.9",
+            "5 0 0.05 0.9 0.72 0.9"
+        ]
+    },
+    "vehsim": "-v 90 -g 80 -L 85",
+    "inputs": "-a",
+    "checks": [
+        {
+            "fault": "kill_bridge",
+            "name": "SLM restarted bridge",
+            "type": "restarted",
+            "process": "bridge"
+        },
+        {
+            "max_ms": 1000,
+            "name": "emergency record acknowledged within 1 s of standstill",
+            "type": "ecall_ack"
+        },
+        {
+            "name": "car stopped, hazards on, brake hold",
+            "type": "standstill"
+        },
+        {
+            "type": "ef_lateral",
+            "name": "stopped on the hard shoulder (EU profile, right)",
+            "region": "eu",
+            "tol_m": 0.3,
+            "max_beyond_m": 0.3
+        },
+        {
+            "name": "vctl deadline misses",
+            "type": "vctl_misses",
+            "max": 0
+        }
+    ]
+}

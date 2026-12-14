@@ -1,0 +1,13 @@
+370757660   1 vehsim              60f RECEIVE              1100
+370757660   2 vehsim              50f RECEIVE              1100
+370757660   3 vehsim              24f REPLY                1100
+370757661   1 vctl                45f RECEIVE              1101
+370757662   1 fallback_brake      55f RECEIVE              1102
+370757663   1 supervisor          45f RECEIVE              1103
+370757663   2 supervisor          10f RECEIVE              1103
+370757664   1 ecall               26f RECEIVE              1104
+370757665   1 camrx               22f RECEIVE              1105
+370757665   2 camrx               22f REPLY                1105
+370757666   1 bridge              10f SIGWAITINFO          1107
+370757667   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

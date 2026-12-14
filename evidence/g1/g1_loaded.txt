@@ -1,0 +1,5 @@
+timer_probe: period 20 ms, FIFO 50, 600 s (30000 releases), absolute re-arm
+lateness us: min 18.4  mean 407.5  p50 404.7  p99 869.2  p99.9 1468.0  max 4068.0
+pulse gap ms: min 16.362  max 23.615
+misses (lateness >= 20 ms or skipped): 0 (skipped 0) of 30000 releases; queued burst pulses 0
+RESULT mode=rearm period_ms=20 prio=50 samples=30000 p50_us=404.7 p99_us=869.2 p999_us=1468.0 max_us=4068.0 misses=0 skipped=0 bursts=0 max_gap_us=23615.3 os="QNX 8.0.0 2026/10/30-09:10:05EDT"

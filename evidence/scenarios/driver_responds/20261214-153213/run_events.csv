@@ -1,0 +1,9 @@
+t_ms,event,detail,value
+1008337480,vctl_back,,0
+1008338580,calibrated,,0
+1008339580,availability,,0
+1008344580,microsleep,,1000
+1008346580,sleep,,3000
+1008349580,unresponsive,,6000
+1008351080,driver_response,,0
+1008363760,availability,,0

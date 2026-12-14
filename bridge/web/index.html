@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifeline · QNX OS 8.0 (research demo)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 17h6l3-7 4 13 3-6h6"/></svg>
+    <div><b>Lifeline</b><span>unresponsive-driver emergency stop</span></div>
+  </div>
+  <div class="chips">
+    <span class="chip qnx">QNX OS 8.0</span>
+    <span class="chip mono" id="os">x86_64 · VMware VM</span>
+    <span class="chip">8 processes under SLM</span>
+    <span class="chip mono" id="clock">CLOCK_MONOTONIC -</span>
+  </div>
+  <div class="disclaimer">RESEARCH DEMO · SIMULATED VEHICLE · NOT A SAFETY PRODUCT</div>
+  <button id="sound">Enable sound</button>
+  <div id="conn" class="pill bad">connecting</div>
+</header>
+
+<section id="statebar" class="lvl0">
+  <ol id="steps">
+    <li data-s="CALIBRATING">Calibrating</li><li data-s="MONITORING">Attentive</li>
+    <li data-s="DISTRACTION_WARNING">Distraction</li><li data-s="DROWSINESS_WARNING">Drowsy</li>
+    <li data-s="SLEEP_WARNING">Asleep</li><li data-s="UNRESPONSIVE">Unresponsive</li>
+    <li data-s="EMERGENCY_STOP">Emergency stop</li><li data-s="STOPPED">Stopped · eCall</li>
+  </ol>
+  <div class="msg"><span id="state">-</span><span id="banner_text"></span></div>
+</section>
+
+<main>
+  <!-- ---------------------------------------------------------------- driver / AI -->
+  <section class="col">
+    <div class="card">
+      <h2>Driver monitor <em>dsm_ai · untrusted · SCHED_SPORADIC</em></h2>
+      <div class="cam">
+        <img id="cam" alt="camera preview">
+        <div class="cam_none" id="cam_none">no camera</div>
+        <div class="cam_tag" id="cam_tag"></div>
+        <div class="cam_meta mono" id="cam_meta"></div>
+      </div>
+      <div class="zones" id="zones">
+        <div data-z="2">Left mirror</div><div data-z="0">Road ahead</div><div data-z="3">Right mirror</div>
+        <div data-z="1">Cluster</div><div data-z="4">Infotainment</div><div data-z="6">Other</div>
+        <div data-z="5" class="wide">Lap / phone</div><div data-z="7">Unknown</div>
+      </div>
+      <div class="eyes">
+        <div class="eye"><label>Left eye</label><div class="bar"><i id="eye_l"></i></div></div>
+        <div class="eye"><label>Right eye</label><div class="bar"><i id="eye_r"></i></div></div>
+      </div>
+      <div class="metrics" id="ai"></div>
+      <p class="note">The AI only reports measurements with a confidence. It cannot command the car: its user ID is
+        not accepted by <code>/dev/lifeline/vehicle</code> and its abilities are locked by SLM.</p>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- vehicle -->
+  <section class="col">
+    <div class="card road">
+      <h2>Vehicle <em>vehsim · simulated car · 100 Hz</em></h2>
+      <div class="road_wrap"><canvas id="road"></canvas></div>
+      <div class="sub mono" id="drive_info">-</div>
+    </div>
+    <div class="card">
+      <h2>Supervisor timers <em>deterministic · outside the AI · Euro NCAP-style limits</em></h2>
+      <div id="timers"></div>
+      <div class="telltales" id="tt">
+        <span data-b="1">Monitoring unavailable</span><span data-b="2">Degraded: head only</span>
+        <span data-b="4">Emergency stop unavailable</span><span data-b="8">Emergency stop active</span>
+        <span data-b="16">Hazards</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- QNX -->
+  <section class="col">
+    <div class="card">
+      <h2>QNX OS 8.0 · live <em>processes by priority · real IPC calls · rates measured now</em></h2>
+      <svg id="ladder" viewBox="0 0 820 450" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <h2>vctl control loop <em>FIFO 50 · 20 ms absolute timer → pulse</em></h2>
+        <canvas id="lat"></canvas>
+        <div class="latstats" id="lat_info"></div>
+      </div>
+      <div class="card">
+        <h2>QNX event log <em>what the system just did</em></h2>
+        <ol id="log"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="mono" id="footer">This page is served by <b>bridge</b> (FIFO 10, uid 1107, read-only): MsgSend(LF_STATE_GET) to the supervisor every 100 ms,
+  sequence-locked reads of /lifeline_vehicle, /lifeline_vctl, /lifeline_frames. It has no path to command the car.</footer>
+<script src="app.js"></script>
+</body>
+</html>

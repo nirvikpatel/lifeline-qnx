@@ -1,0 +1,39 @@
+﻿{
+    "inputs":  "-a -k 12.5:0.4",
+    "description":  "Driver is unresponsive, then opens the eyes and presses I\u0027m OK 1.5 s into the distinct warning phase.",
+    "checks":  [
+                   {
+                       "from":  "event:unresponsive",
+                       "event":  "driver_response",
+                       "name":  "driver response recorded",
+                       "max_s":  2,
+                       "type":  "event_after"
+                   },
+                   {
+                       "events":  [
+                                      "ef_requested"
+                                  ],
+                       "name":  "no EF",
+                       "type":  "no_event"
+                   },
+                   {
+                       "states":  [
+                                      "MONITORING"
+                                  ],
+                       "name":  "back to monitoring",
+                       "type":  "state_at_end"
+                   }
+               ],
+    "requirements":  [
+                         "4.9"
+                     ],
+    "ai":  {
+               "script":  [
+                              "0 0 0.9 0.9 0.9 0.9",
+                              "5 0 0.05 0.9 0.72 0.9",
+                              "12.4 0 0.9 0.9 0.9 0.9"
+                          ]
+           },
+    "duration_s":  25,
+    "vehsim":  "-v 90 -g 80 -L 85"
+}

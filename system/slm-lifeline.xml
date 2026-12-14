@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<!-- Lifeline under System Launch and Monitor (Requirement 9.6, Task 11.3).
+     Start: sh system/start.sh    Stop: sh system/stop.sh    Query: sdp/slmctl -n /dev/slm-lifeline query
+     Each process runs under its own user ID (Requirement 9.4; vehsim accepts actuator commands only from the
+     vctl and fallback_brake IDs set in config/lifeline.conf). Priorities follow design.md; dsm_ai switches
+     itself to SCHED_SPORADIC 18/6 after start. Abilities: name_attach() and resmgr_attach() need "pathspace". -->
+<SLM:system>
+  <SLM:component name="vehsim">
+    <SLM:command>/data/lifeline/bin/vehsim</SLM:command>
+    <SLM:envvar>LF_LOG_STDERR=1</SLM:envvar>
+    <SLM:args>-v 90 -g 80 -L 85</SLM:args>
+    <SLM:cd>/data/lifeline</SLM:cd>
+    <SLM:user>1100:1100</SLM:user>
+    <SLM:priority>60f</SLM:priority>
+    <SLM:ability>nonroot,allow,pathspace</SLM:ability>
+    <SLM:stderr iomode="a">/tmp/lifeline_vehsim.log</SLM:stderr>
+    <SLM:repair>none</SLM:repair>
+    <SLM:waitfor wait="pathname" polltime="50:5000">/dev/lifeline/vehicle</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="vctl">
+    <SLM:command>/data/lifeline/bin/vctl</SLM:command>
+    <SLM:envvar>LF_LOG_STDERR=1</SLM:envvar>
+    <SLM:depend state="stateless">vehsim</SLM:depend>
+    <SLM:user>1101:1100</SLM:user>
+    <SLM:priority>50f</SLM:priority>
+    <SLM:ability>nonroot,allow,pathspace</SLM:ability>
+    <SLM:stderr iomode="a">/tmp/lifeline_vctl.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:waitfor wait="pathname" polltime="50:5000">/dev/name/local/lifeline/vctl</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="fallback_brake">
+    <SLM:command>/data/lifeline/bin/fallback_brake</SLM:command>
+    <SLM:envvar>LF_LOG_STDERR=1</SLM:envvar>
+    <!-- stateless: restarting vctl must never restart fallback_brake (it may be stopping the car) -->
+    <SLM:depend state="stateless">vctl</SLM:depend>
+    <SLM:user>1102:1100</SLM:user>
+    <SLM:priority>55f</SLM:priority>
+    <SLM:stderr iomode="a">/tmp/lifeline_fallback.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="supervisor">
+    <SLM:command>/data/lifeline/bin/supervisor</SLM:command>
+    <SLM:envvar>LF_LOG_STDERR=1</SLM:envvar>
+    <SLM:depend state="stateless">vctl</SLM:depend>
+    <SLM:user>1103:1100</SLM:user>
+    <SLM:priority>45f</SLM:priority>
+    <SLM:ability>nonroot,allow,pathspace</SLM:ability>
+    <SLM:stderr iomode="a">/tmp/lifeline_supervisor.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:waitfor wait="pathname" polltime="50:5000">/dev/name/local/lifeline/sup</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="ecall">
+    <SLM:command>/data/lifeline/bin/ecall</SLM:command>
+    <SLM:envvar>LF_LOG_STDERR=1</SLM:envvar>
+    <SLM:depend state="stateless">supervisor</SLM:depend>
+    <SLM:user>1104:1100</SLM:user>
+    <SLM:priority>26f</SLM:priority>
+    <SLM:stderr iomode="a">/tmp/lifeline_ecall.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="camrx">
+    <SLM:command>/data/lifeline/bin/camrx</SLM:command>
+    <SLM:envvar>LF_LOG_STDERR=1</SLM:envvar>
+    <SLM:depend state="stateless">supervisor</SLM:depend>
+    <SLM:user>1105:1100</SLM:user>
+    <SLM:priority>22f</SLM:priority>
+    <SLM:ability>nonroot,allow,pathspace</SLM:ability>
+    <SLM:stderr iomode="a">/tmp/lifeline_camrx.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:waitfor wait="pathname" polltime="50:5000">/dev/name/local/lifeline/camrx</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="dsm_ai">
+    <SLM:command>/data/lifeline/bin/dsm_ai</SLM:command>
+    <SLM:envvar>LF_LOG_STDERR=1</SLM:envvar>
+    <SLM:depend state="stateless">camrx</SLM:depend>
+    <SLM:depend state="stateless">supervisor</SLM:depend>
+    <SLM:user>1106:1100</SLM:user>
+    <SLM:priority>18f</SLM:priority>
+    <!-- Requirement 9.5: no raising priority into the privileged range, no spawning or forking, no physical
+         memory or I/O privileges; locked so the process cannot re-enable them. -->
+    <SLM:ability>nonroot,deny,lock,priority</SLM:ability>
+    <SLM:ability>nonroot,deny,lock,spawn</SLM:ability>
+    <SLM:ability>nonroot,deny,lock,fork</SLM:ability>
+    <SLM:ability>nonroot,deny,lock,mem_phys</SLM:ability>
+    <SLM:ability>nonroot,deny,lock,io</SLM:ability>
+    <SLM:stderr iomode="a">/tmp/lifeline_dsm_ai.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="bridge">
+    <SLM:command>/data/lifeline/bin/bridge</SLM:command>
+    <SLM:envvar>LF_LOG_STDERR=1</SLM:envvar>
+    <SLM:depend state="stateless">supervisor</SLM:depend>
+    <SLM:user>1107:1100</SLM:user>
+    <SLM:priority>10f</SLM:priority>
+    <!-- Requirement 9.5: no raising priority into the privileged range, no spawning or forking, no physical
+         memory or I/O privileges; locked so the process cannot re-enable them. -->
+    <SLM:ability>nonroot,deny,lock,priority</SLM:ability>
+    <SLM:ability>nonroot,deny,lock,spawn</SLM:ability>
+    <SLM:ability>nonroot,deny,lock,fork</SLM:ability>
+    <SLM:ability>nonroot,deny,lock,mem_phys</SLM:ability>
+    <SLM:ability>nonroot,deny,lock,io</SLM:ability>
+    <SLM:stderr iomode="a">/tmp/lifeline_bridge.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+</SLM:system>

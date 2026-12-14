@@ -1,0 +1,71 @@
+supervisor INFO: conf min_speed_kmh = 20
+supervisor INFO: conf calibration_ms = 30000
+supervisor INFO: conf long_distraction_ms = 3000
+supervisor INFO: conf vats_window_ms = 30000
+supervisor INFO: conf vats_cumulative_ms = 10000
+supervisor INFO: conf glance_tolerance_ms = 100
+supervisor INFO: conf microsleep_ms = 1000
+supervisor INFO: conf sleep_ms = 3000
+supervisor INFO: conf unresponsive_after_warning_ms = 3000
+supervisor INFO: conf unresponsive_eyes_closed_ms = 6000
+supervisor INFO: conf distinct_warning_phase_ms = 3000
+supervisor INFO: conf distinct_warning_phase_max_ms = 5000
+supervisor INFO: conf ai_stale_ms = 250
+supervisor INFO: conf degraded_eye_conf_ms = 2000
+supervisor INFO: conf recover_valid_ms = 1000
+supervisor INFO: conf unavailable_inform_max_ms = 10000
+supervisor INFO: conf face_conf_min = 0.600
+supervisor INFO: conf eye_conf_min = 0.500
+supervisor INFO: conf gaze_conf_min = 0.500
+supervisor INFO: conf eye_closed_max = 0.480
+supervisor INFO: conf face_presence_min = 0.500
+supervisor INFO: conf iris_yaw_gain_deg = 45
+supervisor INFO: conf iris_pitch_gain_deg = 60
+supervisor INFO: conf zone_road_yaw_deg = 15
+supervisor INFO: conf zone_road_pitch_up_deg = 10
+supervisor INFO: conf zone_road_pitch_down_deg = 12
+supervisor INFO: conf zone_cluster_pitch_deg = 25
+supervisor INFO: conf zone_mirror_yaw_deg = 35
+supervisor INFO: conf control_period_ms = 20
+supervisor INFO: conf time_gap_min_ms = 1500
+supervisor INFO: conf ef_decel_max_mps2_x10 = 30
+supervisor INFO: conf ef_decel_gap_max_mps2_x10 = 60
+supervisor INFO: conf ef_lane_offset_max_cm = 50
+supervisor INFO: conf ef_region = eu
+supervisor INFO: conf ef_shoulder = 1
+supervisor INFO: conf ef_shoulder_min_kmh = 50
+supervisor INFO: conf fallback_decel_mps2_x10 = 25
+supervisor INFO: conf fallback_heartbeat_periods = 3
+supervisor INFO: conf uid_vctl = 1101
+supervisor INFO: conf uid_fallback = 1102
+supervisor INFO: conf sim_origin_lat_deg = 48.776
+supervisor INFO: conf sim_origin_lon_deg = 9.183
+supervisor INFO: conf sim_start_speed_kmh = 0
+supervisor INFO: conf psap_host = 192.168.212.1
+supervisor INFO: conf psap_port = 9000
+supervisor INFO: conf camera_port = 5600
+supervisor INFO: conf driver_input_port = 5601
+supervisor INFO: conf dashboard_port = 8080
+supervisor INFO: conf ecall_send_max_ms = 1000
+supervisor INFO: conf ecall_ack_timeout_ms = 2000
+supervisor INFO: conf event_summary_window_ms = 30000
+supervisor INFO: supervisor running at FIFO 45
+supervisor INFO: connected to vctl
+supervisor INFO: event vctl_back detail 0 value 0
+supervisor INFO: ecall (pid 417546272) subscribed to the stopped notification
+supervisor INFO: event calibrated detail 0 value 0
+supervisor INFO: event state -> MONITORING
+supervisor INFO: event availability detail 0 value 0
+supervisor INFO: event microsleep detail 0 value 1000
+supervisor INFO: event state -> DROWSINESS_WARNING
+supervisor INFO: event sleep detail 0 value 3000
+supervisor INFO: event state -> SLEEP_WARNING
+supervisor INFO: event unresponsive detail 4 value 6000
+supervisor INFO: event state -> UNRESPONSIVE
+supervisor INFO: event driver_response detail 5 value 0
+supervisor INFO: event state -> MONITORING
+supervisor INFO: event microsleep detail 0 value 1000
+supervisor INFO: event state -> DROWSINESS_WARNING
+supervisor INFO: event sleep detail 0 value 3000
+supervisor INFO: event state -> SLEEP_WARNING
+supervisor INFO: event availability detail 2 value 0

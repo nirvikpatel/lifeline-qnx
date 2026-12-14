@@ -1,0 +1,28 @@
+﻿{
+    "inputs":  "-a",
+    "description":  "2.0 s at the phone, one 67 ms frame back on the road (under the 100 ms glance tolerance), 1.5 s more at the phone: the timer must not reset.",
+    "checks":  [
+                   {
+                       "event":  "long_distraction",
+                       "name":  "warning at 3.0 s total (no reset)",
+                       "max_s":  3.2,
+                       "from":  "ai:5",
+                       "type":  "event_after",
+                       "min_s":  3
+                   }
+               ],
+    "requirements":  [
+                         "4.4"
+                     ],
+    "ai":  {
+               "script":  [
+                              "0 0 0.9 0.9 0.9 0.9",
+                              "5 5 0.9 0.9 0.9 0.9",
+                              "7.0 0 0.9 0.9 0.9 0.9",
+                              "7.06 5 0.9 0.9 0.9 0.9",
+                              "8.6 0 0.9 0.9 0.9 0.9"
+                          ]
+           },
+    "duration_s":  20,
+    "vehsim":  "-v 90 -g 80 -L 85"
+}

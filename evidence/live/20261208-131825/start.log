@@ -1,0 +1,13 @@
+268259355   1 vehsim              60f RECEIVE              1100
+268259355   2 vehsim              50f RECEIVE              1100
+268259355   3 vehsim              24f REPLY                1100
+268259356   1 vctl                45f RECEIVE              1101
+268259357   1 fallback_brake      55f RECEIVE              1102
+268259358   1 supervisor          45f RECEIVE              1103
+268259358   2 supervisor          10f RECEIVE              1103
+268263456   1 ecall               26f RECEIVE              1104
+268263457   1 camrx               22f RECEIVE              1105
+268263457   2 camrx               22f REPLY                1105
+268263458   1 bridge              10f SIGWAITINFO          1107
+268263460   1 dsm_ai              18s RECEIVE              1106
+dashboard: http://192.168.212.129:8080/

@@ -1,0 +1,10 @@
+249761820   1 vehsim              60f RECEIVE              1100
+249761820   2 vehsim              50f RECEIVE              1100
+249761820   3 vehsim              24f REPLY                1100
+249761821   1 vctl                45f RECEIVE              1101
+249761822   1 fallback_brake      55f RECEIVE              1102
+249761823   1 supervisor          45f RECEIVE              1103
+249761823   2 supervisor          10f RECEIVE              1103
+249761824   1 ecall               26f RECEIVE              1104
+249761825   1 bridge              10f SIGWAITINFO          1107
+dashboard: http://192.168.212.129:8080/

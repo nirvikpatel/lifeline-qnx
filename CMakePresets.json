@@ -1,0 +1,21 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "qnx",
+      "displayName": "QNX 8.0 x86_64 (qcc, Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/qnx",
+      "toolchainFile": "${sourceDir}/cmake/qnx-x86_64.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/build/qnx/stage",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "qnx", "configurePreset": "qnx", "targets": ["all", "install"] }
+  ]
+}
