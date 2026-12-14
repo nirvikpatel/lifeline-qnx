@@ -1,0 +1,14 @@
+# PC-side tools for the codelab "Run a MediaPipe face landmark model on QNX 8.0 with ncnn".
+# Tested with Python 3.11 on Windows 11 and Linux x86_64; wheels exist for Python 3.11 to 3.13.
+# pnnx (ONNX -> ncnn) is not installed with pip: its pip package pulls in PyTorch. get_files.py downloads
+# the standalone pnnx 20261020 executable instead.
+tensorflow-cpu==2.22.0   # only for tf2onnx (TFLite -> ONNX)
+tf2onnx==1.17.0
+ai-edge-litert==2.4.1    # Google's TFLite runtime: the reference for the first check
+onnx==1.23.2
+onnxruntime==1.32.0      # the reference for the ncnn checks
+ncnn==1.0.20261020       # ncnn's Python binding, to test the converted model on the PC
+numpy==2.4.6
+pillow==13.0.0
+cmake==3.31.6
+ninja==1.13.0

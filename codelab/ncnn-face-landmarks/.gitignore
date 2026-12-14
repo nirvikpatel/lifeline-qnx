@@ -1,0 +1,3 @@
+# Downloads, conversions, builds and logs (see get_files.py and run_all.ps1)
+work/
+.venv/
