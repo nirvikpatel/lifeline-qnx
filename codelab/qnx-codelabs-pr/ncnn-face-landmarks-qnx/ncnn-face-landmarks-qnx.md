@@ -64,10 +64,10 @@ Duration: 6:00
 
 ### Get the codelab files
 
-The files are in the [Lifeline](https://github.com/nirvikpatel/lifeline-qnx) repository, in `codelab/ncnn-face-landmarks`. These commands download only that folder. They are the same in PowerShell and bash:
+The files are in the [Lifeline](https://github.com/nirvikpatel/lifeline-qnx) repository, on the `codelab-ncnn` branch, in `codelab/ncnn-face-landmarks`. These commands download only that folder. They are the same in PowerShell and bash:
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/nirvikpatel/lifeline-qnx.git qnx-ncnn
+git clone --depth 1 --filter=blob:none --sparse --branch codelab-ncnn https://github.com/nirvikpatel/lifeline-qnx.git qnx-ncnn
 cd qnx-ncnn
 git sparse-checkout set codelab/ncnn-face-landmarks
 cd codelab/ncnn-face-landmarks
@@ -712,6 +712,6 @@ You took Google's MediaPipe face landmark model from a TFLite file to a native C
 - cross-compiled ncnn for QNX with a CMake toolchain file, avoided the silent 32-bit build, and built only the 24 layers the model needs;
 - measured 9 ms per face (p50) on a QNX VM, and learned why threads and fp16 storage do not make this build faster.
 
-The codelab's files: [codelab/ncnn-face-landmarks](https://github.com/nirvikpatel/lifeline-qnx/tree/main/codelab/ncnn-face-landmarks).
+The codelab's files: [codelab/ncnn-face-landmarks](https://github.com/nirvikpatel/lifeline-qnx/tree/codelab-ncnn/codelab/ncnn-face-landmarks) on the `codelab-ncnn` branch.
 
 Questions or problems? Open an issue on the [QNX codelabs repository](https://github.com/qnx/codelabs/issues).
