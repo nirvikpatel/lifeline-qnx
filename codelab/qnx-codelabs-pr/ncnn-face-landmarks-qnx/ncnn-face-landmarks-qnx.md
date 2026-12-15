@@ -387,19 +387,25 @@ The lines to look for in the configure output (`...` marks lines left out):
 
 ```text
 loading initial cache file ncnn-options.cmake
+-- CMAKE_TOOLCHAIN_FILE = C:/qnx-ncnn/codelab/ncnn-face-landmarks/qnx-x86_64.cmake
+-- CMAKE_INSTALL_PREFIX = C:/qnx-ncnn/codelab/ncnn-face-landmarks/work/ncnn-qnx
 -- NCNN_VERSION_STRING = 1.0.20261020
 -- The C compiler identification is QCC 12.2.0
 ...
 -- Detecting C compiler ABI info - done
+...
+CMake Warning at CMakeLists.txt:777 (message):
+  The compiler does not support avx vnni int8 extension.  NCNN_AVXVNNIINT8
+  will be OFF.
 ...
 -- Target arch: x86 64bit
 ...
 -- Configuring done (35.3s)
 ```
 
-- `QCC 12.2.0` means CMake is using the SDP's `qcc`, not a compiler for your PC.
+- `CMAKE_TOOLCHAIN_FILE` shows that `-C ncnn-options.cmake` worked, and `QCC 12.2.0` that CMake is using the SDP's `qcc`, not a compiler for your PC.
 - `Detecting C compiler ABI info - done` means CMake's test program compiled, so it knows the pointer size. If it says `failed`, the toolchain file still sets it, as explained above.
-- CMake also prints three warnings: the compiler does not support the `avx vnni int8`, `avx vnni int16` and `avx ne convert` extensions. These instructions are newer than gcc 12. `ncnn-options.cmake` turns them off anyway, so you can ignore the warnings.
+- There are three warnings like the one above, for `avx vnni int8`, `avx vnni int16` and `avx ne convert`. These instructions are newer than gcc 12. `ncnn-options.cmake` turns them off anyway, so you can ignore the warnings.
 
 The build ends with:
 
@@ -533,9 +539,9 @@ Output on our QNX 8.0 VM:
 
 ```text
 CPU: 2 online (sysconf), ncnn counts 1; AVX2 yes, FMA yes, F16C yes, AVX-512 no
-model face_landmark loaded in 24.0 ms
-first inference 15.78 ms (includes one-time set-up)
-100 inferences, 1 thread, fp32: min 11.04  p50 11.86  p99 15.38  max 15.83  mean 12.35 ms
+model face_landmark loaded in 23.9 ms
+first inference 11.49 ms (includes one-time set-up)
+100 inferences, 1 thread, fp32: min 7.95  p50 8.80  p99 11.90  max 13.55  mean 9.01 ms
 face presence 1.0000 (logit 22.849)
 nose tip, landmark 1: x 114.11  y 144.58  z -32.49 (crop pixels)
 wrote output.bin: 478 landmarks + presence logit
@@ -545,7 +551,7 @@ What the lines mean:
 
 - **CPU**: QNX reports the VM's 2 virtual CPUs (`sysconf(_SC_NPROCESSORS_ONLN)`). ncnn counts only 1, because its CPU counter has code for Linux, Android, Windows and macOS but not for QNX, and without OpenMP it falls back to 1. ncnn's default `num_threads` comes from the same counter; the program sets it from its `-t` option instead. `AVX2 yes, FMA yes` means ncnn runs its AVX2/FMA kernels, the fastest in this build. The i5-7200U has no AVX-512.
 - **first inference**: slower than the rest, because ncnn allocates its working memory and prepares some kernels on the first run. A real-time program should run one warm-up inference before it starts its loop.
-- **p50 and p99**: half of the runs were faster than p50, and 99 % were faster than p99. For a camera at 30 frames per second, the whole budget per frame is 33 ms, so at 12 ms this model uses about a third of it.
+- **p50 and p99**: half of the runs were faster than p50, and 99 % were faster than p99. For a camera at 30 frames per second, the whole budget per frame is 33 ms, so at 9 ms this model uses about a quarter of it.
 - **face presence 1.0000**: the model is sure there is a face in the crop.
 
 
@@ -612,23 +618,40 @@ done
 exit
 ```
 
+```text
+t1.bin is the same as output.bin
+t2.bin is the same as output.bin
+t1f.bin is the same as output.bin
+t1b.bin is the same as output.bin
+t2f.bin is the same as output.bin
+```
+
 Our results, in milliseconds per inference:
 
 | Options | Threads | Storage | min | p50 | p99 | max | mean |
 |---|---|---|---|---|---|---|---|
-| `-t 1` | 1 | fp32 | 8.54 | 12.02 | 15.67 | 16.03 | 12.34 |
-| `-t 2` | 2 | fp32 | 8.38 | 12.18 | 18.49 | 25.89 | 12.73 |
-| `-t 1 -f` | 1 | fp16 | 8.40 | 12.24 | 15.49 | 16.22 | 12.58 |
-| `-t 1` again | 1 | fp32 | 8.50 | 12.10 | 15.59 | 16.49 | 12.49 |
-| `-t 2 -f` | 2 | fp16 | 8.14 | 12.18 | 14.99 | 15.69 | 12.40 |
+| `-t 1` | 1 | fp32 | 7.96 | 8.89 | 13.06 | 15.14 | 9.20 |
+| `-t 2` | 2 | fp32 | 8.01 | 9.18 | 14.63 | 17.30 | 9.62 |
+| `-t 1 -f` | 1 | fp16 | 8.06 | 8.88 | 13.56 | 14.92 | 9.20 |
+| `-t 1` again | 1 | fp32 | 8.07 | 8.89 | 13.40 | 14.62 | 9.16 |
+| `-t 2 -f` | 2 | fp16 | 8.09 | 9.01 | 12.87 | 15.11 | 9.31 |
 
-All five p50 values are between 12.02 and 12.24 ms. The same setting, run twice (rows 1 and 4), moved by 0.08 ms, so the differences between the rows are noise. The 25.89 ms maximum is one slow run out of 300; p99 is 18.49 ms, so at most 3 runs took longer than that. And all five files are the same as `output.bin`: the landmarks did not change by a single bit.
+- The same setting, run twice (rows 1 and 4), gave the same p50: 8.89 ms.
+- fp16 storage gave 8.88 ms: no change.
+- 2 threads were slightly slower: 9.18 ms, and 9.01 ms together with fp16. An earlier run on the same laptop showed the same pattern, about 0.1 ms slower with 2 threads.
+- All five results are the same as `output.bin`, byte for byte.
 
-Neither option changed anything. Both have a reason.
+So neither option makes this build faster, and both have a reason.
+
+> aside positive
+>
+> In that earlier run, every p50 was about 12 ms instead of 9 ms. On a VM, the speed also depends on what the host PC is doing at the time. Compare settings in one session, one after the other, as here, and run one setting twice to see the noise.
 
 ### Threads need OpenMP
 
-ncnn splits a layer's work between threads with OpenMP. This build has `NCNN_OPENMP=OFF`, so `num_threads` has no effect: every layer runs on the thread that called `extract()`.
+ncnn splits a layer's work between threads with OpenMP. This build has `NCNN_OPENMP=OFF`, so `num_threads` does not start any threads: every layer runs on the thread that called `extract()`.
+
+`num_threads` is not ignored completely, though. 62 of the 72 convolutions in this model are 1 × 1, and ncnn's x86 code for them (`convolution_im2col_gemm.h`) cuts the work into smaller tiles when it expects more than one thread. With OpenMP off, one thread then works through more, smaller tiles. That is the most likely reason for the slightly slower `-t 2` rows. In a build without OpenMP, leave `num_threads` at 1.
 
 On QNX that is often exactly what you want. The inference stays in one thread that you created, at the priority you gave it, and it never spreads over the cores your real-time loops need. You can go further and run it in a process with a CPU budget (`SCHED_SPORADIC`), so that even a stuck model cannot take more than its share.
 
@@ -674,7 +697,9 @@ This model needs a face crop. MediaPipe finds it in two ways: a small face detec
 .\run_all.ps1 -Target <qnx-ip>
 ```
 
-On our laptop the first run took 13 minutes: 4 for `pip install`, 6 for the ncnn build, and the rest for everything else. A second run reuses the downloads and the builds.
+On our laptop the first run took 13 minutes: 4 for `pip install`, 6 for the ncnn build, and the rest for everything else. A second run reuses the downloads and the builds, and took under a minute.
+
+Run it from PowerShell, not from Command Prompt: Command Prompt opens a `.ps1` file in Notepad instead of running it. From Command Prompt, use `powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Target &lt;qnx-ip&gt;`.
 
 
 ## Summary
@@ -685,7 +710,7 @@ You took Google's MediaPipe face landmark model from a TFLite file to a native C
 - converted it to ONNX and then ncnn, and fixed the three channel-padding layers that pnnx skips;
 - checked every step against a reference runtime, ending with QNX matching the PC to 0.0001 pixels;
 - cross-compiled ncnn for QNX with a CMake toolchain file, avoided the silent 32-bit build, and built only the 24 layers the model needs;
-- measured 12 ms per face (p50) on a QNX VM, and learned why threads and fp16 storage make no difference in this setup.
+- measured 9 ms per face (p50) on a QNX VM, and learned why threads and fp16 storage do not make this build faster.
 
 The codelab's files: [codelab/ncnn-face-landmarks](https://github.com/nirvikpatel/lifeline-qnx/tree/main/codelab/ncnn-face-landmarks).
 
