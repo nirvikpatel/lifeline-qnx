@@ -52,7 +52,12 @@ function Step([string]$title) {
 function Run([string]$exe, [string[]]$arguments) {
     Write-Log ("> $exe " + ($arguments -join ' '))
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    & $exe @arguments 2>&1 | ForEach-Object { Write-Log ("$_") }
+    # Windows PowerShell 5.1 turns an empty stderr line into the text of an empty RemoteException; log it as empty.
+    & $exe @arguments 2>&1 | ForEach-Object {
+        $line = "$_"
+        if ($line -eq 'System.Management.Automation.RemoteException') { $line = '' }
+        Write-Log $line
+    }
     $code = $LASTEXITCODE
     Write-Log ("  (exit {0}, {1:N1} s)" -f $code, $sw.Elapsed.TotalSeconds)
     if ($code -ne 0) { $script:failed += "$exe $($arguments -join ' ')" }
@@ -158,12 +163,14 @@ Run 'cmake' @('--install', 'work/build/ncnn') | Out-Null
 $lib = Join-Path $work 'ncnn-qnx\lib\libncnn.a'
 if (Test-Path $lib) { Write-Log ("libncnn.a: {0:N0} bytes" -f (Get-Item $lib).Length) }
 
-Step 'Step 7-8: build face_landmarks for QNX'
+Step 'Step 8: build face_landmarks for QNX'
 Run 'cmake' @('-S', '.', '-B', 'work/build/app', '-G', 'Ninja', '-DCMAKE_TOOLCHAIN_FILE=qnx-x86_64.cmake') | Out-Null
 Run 'cmake' @('--build', 'work/build/app') | Out-Null
 $app = Join-Path $work 'build\app\face_landmarks'
 if (Test-Path $app) { Write-Log ("face_landmarks: {0:N0} bytes" -f (Get-Item $app).Length) }
-$readelf = Get-ChildItem -Path (Join-Path $env:QNX_HOST 'usr\bin') -Filter '*readelf*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+$bin = Join-Path $env:QNX_HOST 'usr\bin'
+$readelf = @(Get-ChildItem -Path $bin -Filter '*x86_64*readelf*.exe' -ErrorAction SilentlyContinue) +
+           @(Get-ChildItem -Path $bin -Filter '*readelf*.exe' -ErrorAction SilentlyContinue) | Select-Object -First 1
 if ($readelf -and (Test-Path $app)) { Run $readelf.FullName @('-h', $app) | Out-Null }
 
 Step 'Step 8: copy to the QNX VM and run'
@@ -178,10 +185,14 @@ Run 'scp' ($sshArgs + @("${dest}:$RemoteDir/output.bin", 'work/output.bin')) | O
 Run $venvPy @('compare.py') | Out-Null
 
 Step 'Step 10: speed experiments'
-foreach ($opt in @('-n 300 -t 1', '-n 300 -t 2', '-n 300 -t 1 -f', '-n 300 -t 1')) {
-    Run 'ssh' ($sshArgs + @($dest, "cd $RemoteDir && ./face_landmarks $opt -o exp.bin | grep inferences")) | Out-Null
+# 1 thread, 2 threads, fp16, 1 thread again (to see the run-to-run noise), then both. Then every result is
+# compared byte for byte with output.bin from step 8 (1 thread, fp32).
+$speedRuns = [ordered]@{ 't1' = '-t 1'; 't2' = '-t 2'; 't1f' = '-t 1 -f'; 't1b' = '-t 1'; 't2f' = '-t 2 -f' }
+foreach ($name in $speedRuns.Keys) {
+    Run 'ssh' ($sshArgs + @($dest, "cd $RemoteDir && ./face_landmarks -n 300 $($speedRuns[$name]) -o $name.bin | grep inferences")) | Out-Null
 }
-Run 'ssh' ($sshArgs + @($dest, "cd $RemoteDir && ./face_landmarks -n 300 -t 2 -f -o exp2.bin | grep inferences && cmp output.bin exp.bin && cmp output.bin exp2.bin && echo 'fp32, fp16 and 2-thread results are identical'")) | Out-Null
+# Single quotes: $f is for the QNX shell, not for PowerShell.
+Run 'ssh' ($sshArgs + @($dest, ("cd $RemoteDir && " + 'for f in t1 t2 t1f t1b t2f; do cmp output.bin $f.bin && echo $f.bin is the same as output.bin; done'))) | Out-Null
 
 Step 'Summary'
 if ($failed.Count -eq 0) { Write-Log 'All steps finished with exit code 0.' }

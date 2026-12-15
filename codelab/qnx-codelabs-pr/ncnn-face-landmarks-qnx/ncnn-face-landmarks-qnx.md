@@ -27,7 +27,7 @@ You will:
 2. Check every step against a reference runtime, so you always know the model is still right.
 3. Build ncnn for QNX with CMake and the SDP's `qcc`.
 4. Read a short C++ program (under 200 lines) that loads the model and finds the landmarks.
-5. Run it on a QNX 8.0 VM, and confirm that QNX gives the same answer as the PC to within {{RUN: max diff}} pixels.
+5. Run it on a QNX 8.0 VM, and confirm that QNX gives the same answer as the PC to about 0.0001 pixels.
 6. Measure the speed, and find out which ncnn options make a difference on x86_64 and which do nothing.
 
 ### Why ncnn?
@@ -56,7 +56,7 @@ Building ncnn from source avoids all of that. The result is one static library, 
 
 > aside positive
 >
-> **How this codelab was tested:** Windows 11 PC (Dell Latitude 3480, Intel Core i5-7200U), QNX SDP 8.0, QNX OS 8.0 x86_64 in VMware Workstation Pro. The PC-side Python steps were also run on Linux x86_64. Every output block below is copied from these runs.
+> **How this codelab was tested:** a Windows 11 24H2 laptop (Dell Latitude 3480, Intel Core i5-7200U, 4 logical CPUs) with Python 3.12.10, Windows PowerShell 5.1 and QNX SDP 8.0 (`qcc` 12.2.0), and QNX OS 8.0.0 x86_64 in VMware Workstation Pro with 2 vCPUs and 4 GB. The PC-side Python steps were also run on Linux x86_64 with Python 3.11. Every output block below is copied from these runs.
 
 
 ## Set up your PC
@@ -118,7 +118,7 @@ This installs fixed versions of tf2onnx and TensorFlow, Google's TFLite runtime 
 
 The SDP's environment script sets `QNX_HOST` and `QNX_TARGET` and puts `qcc` on the `PATH`.
 
-**Windows (PowerShell):** PowerShell cannot keep the variables that a `.bat` file sets, so `sdp-env.ps1` runs `qnxsdp-env.bat` for you and copies them. Add `-Sdp <folder>` if your SDP is not in `%USERPROFILE%\qnx800`.
+**Windows (PowerShell):** PowerShell cannot keep the variables that a `.bat` file sets, so `sdp-env.ps1` runs `qnxsdp-env.bat` for you and copies them. Add `-Sdp &lt;folder&gt;` if your SDP is not in `%USERPROFILE%\qnx800`.
 
 ```powershell
 . .\sdp-env.ps1
@@ -137,7 +137,7 @@ ssh root@<qnx-ip> uname -a
 ```
 
 ```text
-{{RUN: uname -a}}
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 ```
 
 > aside negative
@@ -153,8 +153,19 @@ python get_files.py
 ```
 
 ```text
-{{RUN: get_files.py}}
+downloading https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+  face_landmarker.task             3,758,596 bytes  SHA-256 OK
+the bundle contains: face_detector.tflite, face_landmarks_detector.tflite, geometry_pipeline_metadata_landmarks.binarypb, face_blendshapes.tflite
+  face_landmarks_detector.tflite   2,553,590 bytes  SHA-256 OK
+downloading https://upload.wikimedia.org/wikipedia/commons/a/a7/Kimiya_Yui_NASA_official_portrait.jpg
+  photo.jpg                        3,778,208 bytes  SHA-256 OK
+downloading https://github.com/pnnx/pnnx/releases/download/20261020/pnnx-20261020-windows.zip
+  pnnx-20261020-windows.zip        18,244,293 bytes  SHA-256 OK
+  unpacked work\pnnx\pnnx.exe
+done: next, python make_input.py
 ```
+
+On Linux the last download is `pnnx-20261020-linux.zip` (29,228,181 bytes), unpacked to `work/pnnx/pnnx`.
 
 The script downloads three things into `work/` and checks the SHA-256 of each, so you get exactly the files this codelab was tested with:
 
@@ -171,14 +182,17 @@ python make_input.py
 ```
 
 ```text
-{{RUN: make_input.py}}
+photo 5412 x 7216, crop box 1211,981 side 3049 -> 256 x 256
+wrote work/crop.png and work/input.bin (786,432 bytes)
 ```
+
+Open `work/crop.png` to see the crop: the face is in the middle of the square, from the hair down to the collar.
 
 `input.bin` is the exact input the model expects, as raw bytes: 256 × 256 pixels, three `float32` values per pixel (R, G, B, scaled from 0–255 to 0–1), stored row by row. That layout is called **NHWC**: batch, height, width, channels. It is 256 × 256 × 3 × 4 = 786,432 bytes. The QNX program reads this same file, so the PC and QNX get exactly the same input.
 
 > aside positive
 >
-> To try your own photo, pass the square around the face: `python make_input.py --photo me.jpg --box <left>,<top>,<side>`. Make the side about 1.5 times the face height, with the face in the middle.
+> To try your own photo, pass the square around the face: `python make_input.py --photo me.jpg --box &lt;left&gt;,&lt;top&gt;,&lt;side&gt;`. Make the side about 1.5 times the face height, with the face in the middle.
 
 
 ## Convert the model to ONNX
@@ -191,8 +205,16 @@ python convert.py onnx
 ```
 
 ```text
-{{RUN: convert.py onnx}}
+tf2onnx 1.17.0: face_landmarks_detector.tflite -> face_landmark.onnx
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+check against Google's TFLite runtime (LiteRT):
+  random pixels  landmarks: max difference 0.000381 px   presence logit: -7.5873 vs -7.5873
+  face crop      landmarks: max difference 0.000198 px   presence logit: +22.8488 vs +22.8488
+OK: worst landmark difference 0.000381 px (limit 0.01 px)
 ```
+
+The two `INFO` lines are TensorFlow Lite starting its CPU backend. They are normal.
 
 The model has one input and three outputs:
 
@@ -207,7 +229,7 @@ The model has one input and three outputs:
 
 Each check runs the same input through two runtimes, here Google's own TFLite runtime (LiteRT) and onnxruntime, and prints the largest difference between any of the 478 × 3 coordinates. It does this twice: on random pixels, and on the face crop.
 
-The landmarks are in crop pixels, from 0 to 256. A difference of 0.0004 pixels is far below anything you could see; it comes from the two runtimes adding the same numbers in a different order. A broken conversion looks very different: differences of whole pixels or more. The presence score also tells you the runtimes agree: about +22.8 for the face (a sigmoid of 1.0, certainly a face) and about −7.6 for random pixels (no face).
+The landmarks are in crop pixels, from 0 to 256. A difference of 0.0004 pixels is far below anything you could see; it comes from the two runtimes adding the same numbers in a different order. A broken conversion looks very different: differences of whole pixels or more. The presence score also tells you the runtimes agree: about +22.8 for the face (1.0 after the sigmoid: certainly a face) and about −7.6 for random pixels (no face).
 
 
 ## Convert to ncnn and fix what pnnx skips
@@ -220,10 +242,16 @@ python convert.py ncnn
 ```
 
 ```text
-{{RUN: convert.py ncnn}}
+pnnx 20261020: face_landmark.onnx -> face_landmark.ncnn.param + face_landmark.ncnn.bin
+  pnnx says: ignore Pad Pad_28 param pads=(0,0,0,0,0,16,0,0)
+  pnnx says: ignore Pad Pad_60 param pads=(0,0,0,0,0,32,0,0)
+  pnnx says: ignore Pad Pad_92 param pads=(0,0,0,0,0,64,0,0)
+  257 layers: 72 Convolution, 69 PReLU, 35 Split, 34 BinaryOp, 34 ConvolutionDepthWise, 6 Pooling, 3 Pad, 2 Reshape, 1 Input, 1 Permute
+layer Pad not exists or registered
+  ncnn load_param returned -1: ncnn cannot load this model yet
 ```
 
-pnnx converted the model, but it printed three `ignore Pad` lines, and ncnn cannot load the result. Look at one of those layers in `work/face_landmark.ncnn.param`:
+pnnx converted the model, but it printed three `ignore Pad` lines (its full output is in `work/pnnx.log`), and ncnn cannot load the result. Look at one of those layers in `work/face_landmark.ncnn.param`:
 
 ```text
 Pad                      Pad_28                   1 1 38 39
@@ -254,8 +282,13 @@ python convert.py fix
 ```
 
 ```text
-{{RUN: convert.py fix}}
+  Pad_28 (ONNX model_5/model_4/model_3/channel_padding/PartitionedCall/PartitionedCall/Pad): Pad -> Padding, 16 zero channels behind
+  Pad_60 (ONNX model_5/model_4/model_3/channel_padding_1/PartitionedCall/PartitionedCall/Pad): Pad -> Padding, 32 zero channels behind
+  Pad_92 (ONNX model_5/model_4/model_3/channel_padding_2/PartitionedCall/PartitionedCall/Pad): Pad -> Padding, 64 zero channels behind
+  ncnn load_param returned 0
 ```
+
+The ONNX names say it in plain words: these are MediaPipe's `channel_padding` layers. `load_param` now returns 0, so ncnn can read every layer.
 
 Now check the ncnn model against onnxruntime on the PC, with ncnn's Python package:
 
@@ -264,7 +297,11 @@ python convert.py check
 ```
 
 ```text
-{{RUN: convert.py check}}
+ncnn 1.0.20261020 on the PC vs onnxruntime:
+  random pixels  landmarks: max difference 0.000381 px   presence logit: -7.5873 vs -7.5873
+  face crop      landmarks: max difference 0.000107 px   presence logit: +22.8488 vs +22.8488
+  wrote work/expected.bin: onnxruntime's answer for the face crop, to compare with QNX later
+OK: worst landmark difference 0.000381 px (limit 0.01 px)
 ```
 
 `expected.bin` is onnxruntime's answer for the face crop: 478 × 3 landmark values and the presence score. Later you compare the QNX result with it.
@@ -296,7 +333,7 @@ set(CMAKE_CXX_COMPILER_TARGET gcc_ntox86_64_cxx)
 set(CMAKE_PROJECT_INCLUDE "${CMAKE_CURRENT_LIST_DIR}/qnx-post-project.cmake")
 ```
 
-- CMake has built-in QNX support. With `CMAKE_SYSTEM_NAME QNX`, it passes `-V<target>` to `qcc` from `CMAKE_<LANG>_COMPILER_TARGET`.
+- CMake has built-in QNX support. With `CMAKE_SYSTEM_NAME QNX`, it passes `-Vgcc_ntox86_64` to `qcc`, taken from `CMAKE_C_COMPILER_TARGET` (and the same for C++).
 - `gcc_ntox86_64_cxx` selects LLVM's libc++, the C++ library that QNX 8.0 ships on the target.
 - The last line is the fix for a silent pitfall, explained next.
 
@@ -328,7 +365,7 @@ If it says `32bit`, CMake is not using the toolchain file: delete `work/build/nc
 
 ### Build only the layers you need
 
-ncnn has 110 layer types. On x86, each one is compiled several times, once for each instruction set, and that is most of the build time. This model uses 10 of them. `ncnn-layers.cmake` switches off all the others, except 14 that ncnn uses internally: helpers for its matrix functions (such as `Packing`, `Cast` and `Padding`), the activations that ncnn can fuse into a convolution (such as `Sigmoid`), and `Gemm` and `InnerProduct`, which the convolution code calls.
+ncnn has 110 layer types. On x86, each one is compiled several times, once for each instruction set, and that is most of the build time. This model uses 10 of them. `ncnn-layers.cmake` switches off all the others, except 14 that ncnn uses internally: helpers for its matrix functions (such as `Packing`, `Cast` and `Crop`), the activations that ncnn can fuse into a convolution (such as `Sigmoid`), and `Gemm` and `InnerProduct`, which the convolution code calls.
 
 With the same options on a Linux PC, this cut the build from 85 to 44 seconds, and `libncnn.a` from 14.3 MB to 7.9 MB.
 
@@ -346,13 +383,35 @@ cmake --install work/build/ncnn
 
 `-C` loads `ncnn-options.cmake` before anything else. Ninja uses all your CPU cores by default.
 
+The lines to look for in the configure output (`...` marks lines left out):
+
 ```text
-{{RUN: ncnn configure: lines with Target arch / pointer size}}
-{{RUN: ncnn build: last line + time}}
-{{RUN: ncnn install: libncnn.a size}}
+loading initial cache file ncnn-options.cmake
+-- NCNN_VERSION_STRING = 1.0.20261020
+-- The C compiler identification is QCC 12.2.0
+...
+-- Detecting C compiler ABI info - done
+...
+-- Target arch: x86 64bit
+...
+-- Configuring done (35.3s)
 ```
 
-On our laptop the build took {{RUN: build minutes}} minutes. ncnn is now installed in `work/ncnn-qnx`, with its headers and a CMake package that your program can use.
+- `QCC 12.2.0` means CMake is using the SDP's `qcc`, not a compiler for your PC.
+- `Detecting C compiler ABI info - done` means CMake's test program compiled, so it knows the pointer size. If it says `failed`, the toolchain file still sets it, as explained above.
+- CMake also prints three warnings: the compiler does not support the `avx vnni int8`, `avx vnni int16` and `avx ne convert` extensions. These instructions are newer than gcc 12. `ncnn-options.cmake` turns them off anyway, so you can ignore the warnings.
+
+The build ends with:
+
+```text
+[170/170] Linking CXX static library src\libncnn.a
+```
+
+On our laptop it took 6 minutes. `cmake --install` then copies the library, the headers and a CMake package into `work/ncnn-qnx`. The library, `work/ncnn-qnx/lib/libncnn.a`, is 7.8 MB.
+
+> aside positive
+>
+> **The build prints many warnings, and that is fine.** ncnn compiles its own code with `-Wall -Wextra`. With OpenMP off, every `#pragma omp parallel` line gives a `[-Wunknown-pragmas]` warning, and the thread settings that are no longer used give `unused parameter` warnings. What matters is the last line, and that the command ends without an error.
 
 
 ## Read the C++ program
@@ -432,10 +491,33 @@ cmake --build work/build/app
 ```
 
 ```text
-{{RUN: app configure + build}}
+-- The CXX compiler identification is QCC 12.2.0
+...
+-- Found ncnn: 20261020
+-- ncnn 20261020 from C:/qnx-ncnn/codelab/ncnn-face-landmarks/work/ncnn-qnx/lib/cmake/ncnn
+-- Configuring done (2.5s)
+...
+[1/2] Building CXX object CMakeFiles/face_landmarks.dir/face_landmarks.cpp.o
+cc: warning - lang-c++ is deprecated
+[2/2] Linking CXX executable face_landmarks
 ```
 
-Copy the program, the model and the input to the target, then run it. These commands are the same in PowerShell and bash; replace `<qnx-ip>` with your target's address.
+The `lang-c++` warning is harmless. CMake's QCC support passes `-lang-c++` to the compiler for C++ files, and the SDP 8.0 `qcc` reports that option as deprecated.
+
+The program is 5.6 MB, because ncnn is linked into it. Check that it is a 64-bit x86 program for QNX with the SDP's `readelf`:
+
+```bash
+ntox86_64-readelf -h work/build/app/face_landmarks
+```
+
+```text
+  Class:                             ELF64
+  ...
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+```
+
+Copy the program, the model and the input to the target, then run it. These commands are the same in PowerShell and bash; replace `&lt;qnx-ip&gt;` with your target's address.
 
 ```bash
 ssh root@<qnx-ip> mkdir -p /tmp/face-landmarks
@@ -450,14 +532,20 @@ ssh root@<qnx-ip> "cd /tmp/face-landmarks && chmod +x face_landmarks && ./face_l
 Output on our QNX 8.0 VM:
 
 ```text
-{{RUN: ./face_landmarks on QNX}}
+CPU: 2 online (sysconf), ncnn counts 1; AVX2 yes, FMA yes, F16C yes, AVX-512 no
+model face_landmark loaded in 24.0 ms
+first inference 15.78 ms (includes one-time set-up)
+100 inferences, 1 thread, fp32: min 11.04  p50 11.86  p99 15.38  max 15.83  mean 12.35 ms
+face presence 1.0000 (logit 22.849)
+nose tip, landmark 1: x 114.11  y 144.58  z -32.49 (crop pixels)
+wrote output.bin: 478 landmarks + presence logit
 ```
 
 What the lines mean:
 
-- **CPU**: {{RUN: explain the CPU line from the VM, e.g. what sysconf and ncnn report and AVX2/FMA}}
+- **CPU**: QNX reports the VM's 2 virtual CPUs (`sysconf(_SC_NPROCESSORS_ONLN)`). ncnn counts only 1, because its CPU counter has code for Linux, Android, Windows and macOS but not for QNX, and without OpenMP it falls back to 1. ncnn's default `num_threads` comes from the same counter; the program sets it from its `-t` option instead. `AVX2 yes, FMA yes` means ncnn runs its AVX2/FMA kernels, the fastest in this build. The i5-7200U has no AVX-512.
 - **first inference**: slower than the rest, because ncnn allocates its working memory and prepares some kernels on the first run. A real-time program should run one warm-up inference before it starts its loop.
-- **p50 and p99**: half of the runs were faster than p50, and 99 % were faster than p99. For a camera at 30 frames per second, the whole budget per frame is 33 ms.
+- **p50 and p99**: half of the runs were faster than p50, and 99 % were faster than p99. For a camera at 30 frames per second, the whole budget per frame is 33 ms, so at 12 ms this model uses about a third of it.
 - **face presence 1.0000**: the model is sure there is a face in the crop.
 
 
@@ -472,35 +560,71 @@ python compare.py
 ```
 
 ```text
-{{RUN: compare.py}}
+QNX (ncnn) vs PC (onnxruntime), 478 landmarks:
+  max difference  0.000107 px (landmark 167)
+  mean difference 0.000018 px
+  presence logit  +22.8488 vs +22.8488
+  wrote work/result.png
+OK: QNX matches the PC within 0.01 px
 ```
+
+The largest difference, 0.000107 px, is exactly what `convert.py check` found for ncnn on the Windows PC, which has the same CPU as the VM. That suggests the small difference comes from ncnn's arithmetic, not from anything QNX does.
 
 ![The 256 x 256 face crop at twice its size, with the 478 landmarks the QNX program found: green for the face mesh, yellow for the irises](result.png)
 
 You now have a chain of evidence from Google's model to QNX:
 
-1. Google's TFLite runtime and the ONNX model agree, to 0.0004 pixels.
+1. Google's TFLite runtime and the ONNX model in onnxruntime agree, to 0.0004 pixels.
 2. onnxruntime and ncnn on the PC agree, to 0.0004 pixels.
-3. ncnn on the PC (through `expected.bin`) and ncnn on QNX agree, to {{RUN: max diff}} pixels.
+3. onnxruntime on the PC (through `expected.bin`) and ncnn on QNX agree, to 0.0001 pixels on the face crop.
 
-If you change the model, the conversion or the program later, run the same three checks again. They take about a minute and tell you exactly which step broke.
+If you change the model, the conversion or the program later, run the same three checks again. If something breaks, they tell you which step it was.
 
 
 ## Make it faster?
 Duration: 6:00
 
-`face_landmarks` takes two options for speed: `-t` sets ncnn's thread count, and `-f` turns on fp16 storage. Run each one 300 times:
+`face_landmarks` takes two options for speed: `-t` sets ncnn's thread count, and `-f` turns on fp16 storage. `-n 300` times 300 inferences instead of 100, and `-o` names the file for the result, so that you can compare it with `output.bin` from the last step.
+
+Log in to the target, so that you can type the commands without extra quoting:
 
 ```bash
-ssh root@<qnx-ip> "cd /tmp/face-landmarks && ./face_landmarks -n 300 -t 1 -o a.bin | grep inferences"
-ssh root@<qnx-ip> "cd /tmp/face-landmarks && ./face_landmarks -n 300 -t 2 -o b.bin | grep inferences"
-ssh root@<qnx-ip> "cd /tmp/face-landmarks && ./face_landmarks -n 300 -f -o c.bin | grep inferences"
-ssh root@<qnx-ip> "cd /tmp/face-landmarks && cmp a.bin b.bin && cmp a.bin c.bin && echo identical"
+ssh root@<qnx-ip>
 ```
 
-{{RUN: table of the three runs: min, p50, p99, max}}
+Run each setting, and the first one twice, to see how much the timing varies between two identical runs:
 
-Neither option changed anything, and all three results are identical to the last bit. Both have a reason.
+```bash
+cd /tmp/face-landmarks
+./face_landmarks -n 300 -t 1    -o t1.bin  | grep inferences
+./face_landmarks -n 300 -t 2    -o t2.bin  | grep inferences
+./face_landmarks -n 300 -t 1 -f -o t1f.bin | grep inferences
+./face_landmarks -n 300 -t 1    -o t1b.bin | grep inferences
+./face_landmarks -n 300 -t 2 -f -o t2f.bin | grep inferences
+```
+
+Then compare every result with `output.bin`, byte for byte, and log out:
+
+```bash
+for f in t1 t2 t1f t1b t2f; do
+  cmp output.bin $f.bin && echo $f.bin is the same as output.bin
+done
+exit
+```
+
+Our results, in milliseconds per inference:
+
+| Options | Threads | Storage | min | p50 | p99 | max | mean |
+|---|---|---|---|---|---|---|---|
+| `-t 1` | 1 | fp32 | 8.54 | 12.02 | 15.67 | 16.03 | 12.34 |
+| `-t 2` | 2 | fp32 | 8.38 | 12.18 | 18.49 | 25.89 | 12.73 |
+| `-t 1 -f` | 1 | fp16 | 8.40 | 12.24 | 15.49 | 16.22 | 12.58 |
+| `-t 1` again | 1 | fp32 | 8.50 | 12.10 | 15.59 | 16.49 | 12.49 |
+| `-t 2 -f` | 2 | fp16 | 8.14 | 12.18 | 14.99 | 15.69 | 12.40 |
+
+All five p50 values are between 12.02 and 12.24 ms. The same setting, run twice (rows 1 and 4), moved by 0.08 ms, so the differences between the rows are noise. The 25.89 ms maximum is one slow run out of 300; p99 is 18.49 ms, so at most 3 runs took longer than that. And all five files are the same as `output.bin`: the landmarks did not change by a single bit.
+
+Neither option changed anything. Both have a reason.
 
 ### Threads need OpenMP
 
@@ -508,7 +632,7 @@ ncnn splits a layer's work between threads with OpenMP. This build has `NCNN_OPE
 
 On QNX that is often exactly what you want. The inference stays in one thread that you created, at the priority you gave it, and it never spreads over the cores your real-time loops need. You can go further and run it in a process with a CPU budget (`SCHED_SPORADIC`), so that even a stuck model cannot take more than its share.
 
-If you do want several threads, ncnn has a small OpenMP runtime of its own: build with `-DNCNN_OPENMP=ON -DNCNN_SIMPLEOMP=ON`. Measure before you keep it: {{RUN: OpenMP result on QNX if measured, otherwise the Linux PC result: 2 threads took 17 ms against 5 ms on 1 thread for this model}}.
+If you do want several threads, ncnn has a small OpenMP runtime of its own: build with `-DNCNN_OPENMP=ON -DNCNN_SIMPLEOMP=ON`. Measure before you keep it. On a Linux x86_64 machine with 8 cores, this model with SIMPLEOMP took 17.4 ms per inference (p50) with 2 threads, against 5.5 ms with 1 thread. The model is a chain of small layers, and waking a second thread for each layer probably costs more than the work it takes over.
 
 ### fp16 storage is for ARM
 
@@ -550,6 +674,8 @@ This model needs a face crop. MediaPipe finds it in two ways: a small face detec
 .\run_all.ps1 -Target <qnx-ip>
 ```
 
+On our laptop the first run took 13 minutes: 4 for `pip install`, 6 for the ncnn build, and the rest for everything else. A second run reuses the downloads and the builds.
+
 
 ## Summary
 Duration: 1:00
@@ -557,9 +683,9 @@ Duration: 1:00
 You took Google's MediaPipe face landmark model from a TFLite file to a native C++ program on QNX OS 8.0:
 
 - converted it to ONNX and then ncnn, and fixed the three channel-padding layers that pnnx skips;
-- checked every step against a reference runtime, ending with QNX matching the PC to {{RUN: max diff}} pixels;
+- checked every step against a reference runtime, ending with QNX matching the PC to 0.0001 pixels;
 - cross-compiled ncnn for QNX with a CMake toolchain file, avoided the silent 32-bit build, and built only the 24 layers the model needs;
-- measured {{RUN: p50}} ms per face on a QNX VM, and learned why threads and fp16 storage make no difference in this setup.
+- measured 12 ms per face (p50) on a QNX VM, and learned why threads and fp16 storage make no difference in this setup.
 
 The codelab's files: [codelab/ncnn-face-landmarks](https://github.com/nirvikpatel/lifeline-qnx/tree/main/codelab/ncnn-face-landmarks).
 

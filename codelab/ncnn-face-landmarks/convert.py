@@ -84,7 +84,9 @@ def cmd_ncnn():
         sys.exit(f"{exe} not found: run python get_files.py first")
     print(f"pnnx 20261020: {ONNX.name} -> {PARAM.name} + {BIN.name}")
     shape = "inputshape=[" + ",".join(str(s) for s in SHAPE) + "]"
-    log = subprocess.run([str(exe), ONNX.name, shape, "fp16=0"], cwd=WORK, capture_output=True, text=True)
+    # pnnx prints UTF-8. Say so, or Windows decodes its output with the console code page and fails.
+    log = subprocess.run([str(exe), ONNX.name, shape, "fp16=0"], cwd=WORK, capture_output=True,
+                         text=True, encoding="utf-8", errors="replace")
     (WORK / "pnnx.log").write_text(log.stdout + log.stderr, encoding="utf-8")
     if log.returncode != 0:
         sys.exit(f"pnnx failed (exit {log.returncode}), see work/pnnx.log")
@@ -95,8 +97,8 @@ def cmd_ncnn():
     for suffix in (".pnnx.param", ".pnnx.bin", ".pnnx.onnx", ".pnnxsim.onnx", "_pnnx.py", "_ncnn.py"):
         (WORK / f"face_landmark{suffix}").unlink(missing_ok=True)
     layers = [line.split()[0] for line in PARAM.read_text(encoding="utf-8").splitlines()[2:]]
-    print(f"  {len(layers)} layers:", ", ".join(f"{n} {t}" for t, n in sorted(((t, layers.count(t)) for t in set(layers)),
-                                                                        key=lambda p: -p[1])))
+    counts = sorted(((t, layers.count(t)) for t in set(layers)), key=lambda p: (-p[1], p[0]))
+    print(f"  {len(layers)} layers:", ", ".join(f"{n} {t}" for t, n in counts))
     import ncnn
     net = ncnn.Net()
     ret = net.load_param(str(PARAM))
@@ -139,7 +141,7 @@ def cmd_fix():
         # 7 = channels added in front; 8 = channels added behind.
         lines[i] = f"{'Padding':<24} {f[1]:<24} {' '.join(f[2:6])} 0=0 1=0 2=0 3=0 4=0 5=0.000000e+00 7=0 8={channels}"
         print(f"  {f[1]} (ONNX {onnx_name}): Pad -> Padding, {channels} zero channels behind")
-    PARAM.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    PARAM.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")   # same bytes on Windows and Linux
     import ncnn
     print(f"  ncnn load_param returned {ncnn.Net().load_param(str(PARAM))}")
     return None
