@@ -83,15 +83,45 @@ $script:failed = @()
 Step 'Step 2: Python tools (venv + pip install -r requirements.txt)'
 $venvPy = Join-Path $here '.venv\Scripts\python.exe'
 if (-not (Test-Path $venvPy)) {
-    $candidates = if ($Python) { @($Python) } else { @('py -3.12', 'py -3.11', 'py -3.13', 'python') }
+    # Ask each candidate for its path and version. stdin is closed and each try has 30 s, so a launcher that
+    # asks a question (for example "install Python 3.12 now?") cannot make the script wait forever.
+    function Find-Python([string]$cmd) {
+        $parts = @($cmd -split '\s+' | Where-Object { $_ })
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = $parts[0]
+        $code = 'import sys; v = sys.version_info; print(sys.executable, str(v[0]) + chr(46) + str(v[1]))'
+        $psi.Arguments = ((@($parts | Select-Object -Skip 1) + @('-c', ('"' + $code + '"'))) -join ' ')
+        $psi.UseShellExecute = $false
+        $psi.RedirectStandardInput = $true
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        try { $p = [System.Diagnostics.Process]::Start($psi) } catch { return @($null, 'not found') }
+        $p.StandardInput.Close()
+        $outTask = $p.StandardOutput.ReadToEndAsync()
+        $errTask = $p.StandardError.ReadToEndAsync()
+        if (-not $p.WaitForExit(30000)) { try { $p.Kill() } catch {}; return @($null, 'no answer within 30 s (it may be asking a question)') }
+        $out = "$($outTask.Result)".Trim()
+        if ($p.ExitCode -ne 0 -or -not $out) {
+            $err = ("$($errTask.Result)".Trim() -split "`n" | Select-Object -First 1)
+            return @($null, "exit $($p.ExitCode) $err")
+        }
+        $i = $out.LastIndexOf(' ')
+        $exe = $out.Substring(0, $i); $ver = $out.Substring($i + 1)
+        if (@('3.11', '3.12', '3.13') -notcontains $ver) { return @($null, "Python $ver at $exe (need 3.11, 3.12 or 3.13)") }
+        return @($exe, "Python $ver at $exe")
+    }
+    $candidates = if ($Python) { @($Python) } else { @('py -3.12', 'py -3.11', 'py -3.13', 'python', 'python3') }
     $basePy = $null
     foreach ($c in $candidates) {
-        $parts = @($c -split '\s+' | Where-Object { $_ })
-        $rest = if ($parts.Count -gt 1) { @($parts[1..($parts.Count - 1)]) } else { @() }
-        $exe = & $parts[0] @rest -c 'import sys; print(sys.executable)' 2>$null
-        if ($LASTEXITCODE -eq 0 -and $exe) { $basePy = "$exe".Trim(); break }
+        $found, $why = Find-Python $c
+        Write-Log "  $c -> $why"
+        if ($found) { $basePy = $found; break }
     }
-    if (-not $basePy) { Write-Log 'STOP: no Python 3.11-3.13 found. Install one, or pass -Python <command>.'; exit 1 }
+    if (-not $basePy) {
+        Write-Log 'STOP: no Python 3.11, 3.12 or 3.13 found. Install Python 3.12 from https://www.python.org/downloads/windows/'
+        Write-Log '      or pass the full path:  -Python C:\path\to\python.exe'
+        exit 1
+    }
     Run $basePy @('-m', 'venv', (Join-Path $here '.venv')) | Out-Null
 }
 $env:PATH = (Join-Path $here '.venv\Scripts') + ';' + $env:PATH   # the venv's python, cmake and ninja first
